@@ -32,89 +32,89 @@ fn inline vec2 VEC2i(i32 x, i32 y)
     vec2 result = {(f32)x, (f32)y};
     return result;
 }
-fn inline vec2 vec2_from_scalar(f32 scalar)
+fn inline vec2 Vec2from_scalar(f32 scalar)
 {
     vec2 result = VEC2(scalar, scalar);
     return result;
 }
-fn inline vec2 vec2_Zero()
+fn inline vec2 Vec2Zero()
 {
     vec2 result = VEC2(0, 0);
     return result;
 }
-fn inline vec2 vec2_One()
+fn inline vec2 Vec2One()
 {
     vec2 result = VEC2(1, 1);
     return result;
 }
-fn inline vec2 vec2_Up()
+fn inline vec2 Vec2Up()
 {
     vec2 result = VEC2(0, 1);
     return result;
 }
-fn inline vec2 vec2_Down()
+fn inline vec2 Vec2Down()
 {
     vec2 result = VEC2(0, -1);
     return result;
 }
-fn inline vec2 vec2_Left()
+fn inline vec2 Vec2Left()
 {
     vec2 result = VEC2(-1, 0);
     return result;
 }
-fn inline vec2 vec2_Right()
+fn inline vec2 Vec2Right()
 {
     vec2 result = VEC2(1, 0);
     return result;
 }
-fn inline vec2 vec2_Scale(f32 scalar, vec2 vector)
+fn inline vec2 Vec2Scale(f32 scalar, vec2 vector)
 {
     vec2 result = {vector.x * scalar, vector.y * scalar};
     return result;
 }
-fn inline vec2 vec2_Sum(vec2 a, vec2 b)
+fn inline vec2 Vec2Sum(vec2 a, vec2 b)
 {
     vec2 result = {a.x + b.x, a.y + b.y};
     return result;
 }
-fn inline vec2 vec2_Diff(vec2 a, vec2 b)
+fn inline vec2 Vec2Diff(vec2 a, vec2 b)
 {
     vec2 result = {a.x - b.x, a.y - b.y};
     return result;
 }
-fn inline vec2 vec2_Perp(vec2 v)
+fn inline vec2 Vec2Perp(vec2 v)
 {
     vec2 result = {-v.y, v.x};
     return result;
 }
-fn inline vec2 vec2_Clamp01(vec2 v)
+fn inline vec2 Vec2Clamp01(vec2 v)
 {
     vec2 result = {Clamp01(v.x), Clamp01(v.y)};
     return result;
 }
-fn inline vec2 vec2_Hadamard(vec2 a, vec2 b)
+fn inline vec2 Vec2Hadamard(vec2 a, vec2 b)
 {
     vec2 result = {a.x * b.x, a.y * b.y};
     return result;
 }
-fn inline f32 vec2_Inner(vec2 a, vec2 b)
+fn inline f32 Vec2Inner(vec2 a, vec2 b)
 {
     f32 result = a.x * b.x + a.y * b.y;
     return result;
 }
-fn inline f32 vec2_LenSq(vec2 v)
+fn inline f32 Vec2LenSq(vec2 v)
 {
-    f32 result = vec2_Inner(v, v);
+    f32 result = Vec2Inner(v, v);
     return result;
 }
-fn inline f32 vec2_Len(vec2 v)
+fn inline f32 Vec2Len(vec2 v)
 {
-    f32 result = Sqrt_f32(vec2_Inner(v, v));
+    f32 result = Sqrt_f32(Vec2Inner(v, v));
     return result;
 }
-fn inline vec2 vec2_Normalize(vec2 v)
+fn inline vec2 Vec2Normalize(vec2 v)
 {
-    vec2 result = vec2_Scale(1 / vec2_Len(v), v);
+    vec2 result = Vec2Scale(1 / Vec2Len(v), v);
     return result;
 }
 
@@ -130,49 +130,49 @@ fn inline vec3 VEC3i(i32 x, i32 y, i32 z)
     vec3 result = {(f32)x, (f32)y, (f32)z};
     return result;
 }
-fn inline vec3 vec3_Scale(f32 scalar, vec3 vector)
+fn inline vec3 Vec3Scale(f32 scalar, vec3 vector)
 {
     vec3 result = {vector.x * scalar, vector.y * scalar, vector.z * scalar};
     return result;
 }
-fn inline vec3 vec3_Sum(vec3 a, vec3 b)
+fn inline vec3 Vec3Sum(vec3 a, vec3 b)
 {
     vec3 result = {a.x + b.x, a.y + b.y, a.z + b.z};
     return result;
 }
-fn inline vec3 vec3_Diff(vec3 a, vec3 b)
+fn inline vec3 Vec3Diff(vec3 a, vec3 b)
 {
     vec3 result = {a.x - b.x, a.y - b.y, a.z - b.z};
     return result;
 }
-fn inline vec3 vec3_Clamp01(vec3 v)
+fn inline vec3 Vec3Clamp01(vec3 v)
 {
     vec3 result = {Clamp01(v.x), Clamp01(v.y), Clamp01(v.z)};
     return result;
 }
-fn inline vec3 vec3_Hadamard(vec3 a, vec3 b)
+fn inline vec3 Vec3Hadamard(vec3 a, vec3 b)
 {
     vec3 result = {a.x * b.x, a.y * b.y, a.z * b.z};
     return result;
 }
-fn inline f32 vec3_Inner(vec3 a, vec3 b)
+fn inline f32 Vec3Inner(vec3 a, vec3 b)
 {
     f32 result = a.x * b.x + a.y * b.y + a.z * b.z;
     return result;
 }
-fn inline f32 vec3_LenSq(vec3 v)
+fn inline f32 Vec3LenSq(vec3 v)
 {
-    f32 result = vec3_Inner(v, v);
+    f32 result = Vec3Inner(v, v);
     return result;
 }
-fn inline f32 vec3_Len(vec3 v)
+fn inline f32 Vec3Len(vec3 v)
 {
-    f32 result = Sqrt_f32(vec3_Inner(v, v));
+    f32 result = Sqrt_f32(Vec3Inner(v, v));
     return result;
 }
-fn inline vec3 vec3_Normalize(vec3 v)
+fn inline vec3 Vec3Normalize(vec3 v)
 {
-    vec3 result = vec3_Scale(1 / vec3_Len(v), v);
+    vec3 result = Vec3Scale(1 / Vec3Len(v), v);
     return result;
 }
 
@@ -193,50 +193,50 @@ fn inline vec4 VEC4u(u32 r, u32 g, u32 b, u32 a)
     vec4 result = {(f32)r, (f32)g, (f32)b, (f32)a};
     return result;
 }
-fn inline vec4 vec4_Scale(f32 scalar, vec4 vector)
+fn inline vec4 Vec4Scale(f32 scalar, vec4 vector)
 {
     vec4 result = {vector.r * scalar, vector.g * scalar, vector.b * scalar,
                    vector.a * scalar};
     return result;
 }
-fn inline vec4 vec4_Sum(vec4 a, vec4 b)
+fn inline vec4 Vec4Sum(vec4 a, vec4 b)
 {
     vec4 result = {a.r + b.r, a.g + b.g, a.b + b.b, a.a + b.a};
     return result;
 }
-fn inline vec4 vec4_Diff(vec4 a, vec4 b)
+fn inline vec4 Vec4Diff(vec4 a, vec4 b)
 {
     vec4 result = {a.r - b.r, a.g - b.g, a.b - b.b, a.a - b.a};
     return result;
 }
-fn inline vec4 vec4_Clamp01(vec4 v)
+fn inline vec4 Vec4Clamp01(vec4 v)
 {
     vec4 result = {Clamp01(v.r), Clamp01(v.g), Clamp01(v.b), Clamp01(v.a)};
     return result;
 }
-fn inline vec4 vec4_Hadamard(vec4 a, vec4 b)
+fn inline vec4 Vec4Hadamard(vec4 a, vec4 b)
 {
     vec4 result = {a.r * b.r, a.g * b.g, a.b * b.b, a.a * b.a};
     return result;
 }
-fn inline f32 vec4_Inner(vec4 a, vec4 b)
+fn inline f32 Vec4Inner(vec4 a, vec4 b)
 {
     f32 result = a.r * b.r + a.g * b.g + a.b * b.b + a.a * b.a;
     return result;
 }
-fn inline f32 vec4_LenSq(vec4 v)
+fn inline f32 Vec4LenSq(vec4 v)
 {
-    f32 result = vec4_Inner(v, v);
+    f32 result = Vec4Inner(v, v);
     return result;
 }
-fn inline f32 vec4_Len(vec4 v)
+fn inline f32 Vec4Len(vec4 v)
 {
-    f32 result = Sqrt_f32(vec4_Inner(v, v));
+    f32 result = Sqrt_f32(Vec4Inner(v, v));
     return result;
 }
-fn inline vec4 vec4_Normalize(vec4 v)
+fn inline vec4 Vec4Normalize(vec4 v)
 {
-    vec4 result = vec4_Scale(1 / vec4_Len(v), v);
+    vec4 result = Vec4Scale(1 / Vec4Len(v), v);
     return result;
 }
 
@@ -262,40 +262,40 @@ fn inline rect2 RECT2(vec2 min, vec2 max)
 {
     return RECT2C(min.x, min.y, max.x, max.y);
 }
-fn inline rect2 rect2_FromCenterHDim(vec2 center, vec2 hdim)
+fn inline rect2 Rect2FromCenterHDim(vec2 center, vec2 hdim)
 {
-    return RECT2(vec2_Diff(center, hdim), vec2_Sum(center, hdim));
+    return RECT2(Vec2Diff(center, hdim), Vec2Sum(center, hdim));
 }
-fn inline rect2 rect2_FromCenterDim(vec2 center, vec2 dim)
+fn inline rect2 Rect2FromCenterDim(vec2 center, vec2 dim)
 {
-    return rect2_FromCenterHDim(center, vec2_Scale(0.5, dim));
+    return Rect2FromCenterHDim(center, Vec2Scale(0.5, dim));
 }
-fn inline rect2 rect2_FromMinDim(vec2 min, vec2 dim)
+fn inline rect2 Rect2FromMinDim(vec2 min, vec2 dim)
 {
-    return RECT2(min, vec2_Sum(min, dim));
-}
-
-fn inline vec2 rect2_GetCenter(rect2 r)
-{
-    return vec2_Scale(0.5, vec2_Sum(r.min, r.max));
+    return RECT2(min, Vec2Sum(min, dim));
 }
 
-fn inline rect2 rect2_AddRadius(rect2 r, vec2 radius)
+fn inline vec2 Rect2GetCenter(rect2 r)
+{
+    return Vec2Scale(0.5, Vec2Sum(r.min, r.max));
+}
+
+fn inline rect2 Rect2AddRadius(rect2 r, vec2 radius)
 {
     rect2 result;
-    result.min = vec2_Diff(r.min, radius);
-    result.max = vec2_Sum(r.max, radius);
+    result.min = Vec2Diff(r.min, radius);
+    result.max = Vec2Sum(r.max, radius);
     return result;
 }
 
-fn inline b32 rect2_IsInRect(rect2 r, vec2 test)
+fn inline b32 Rect2IsInRect(rect2 r, vec2 test)
 {
     b32 result = ((test.x >= r.min.x) && (test.y >= r.min.y) &&
                   (test.x < r.max.x) && (test.y < r.max.y));
     return result;
 }
 
-fn inline vec2 rect2_GetBarycentric(rect2 r, vec2 p)
+fn inline vec2 Rect2GetBarycentric(rect2 r, vec2 p)
 {
     vec2 result;
     result.x = SafeRatio0(p.x - r.min.x, r.max.x - r.min.x);
@@ -304,7 +304,7 @@ fn inline vec2 rect2_GetBarycentric(rect2 r, vec2 p)
     return result;
 }
 
-fn b32 rect2_Intersects(rect2 a, rect2 b)
+fn b32 Rect2Intersects(rect2 a, rect2 b)
 {
     b32 result = !((b.max.x <= a.min.x) || (b.min.x >= a.max.x) ||
                    (b.max.y <= a.min.y) || (b.min.y >= a.max.y));
@@ -341,33 +341,33 @@ fn inline rect3 RECT3(vec3 min, vec3 max)
     return result;
 }
 
-fn inline rect3 rect3_FromCenterHDim(vec3 center, vec3 hdim)
+fn inline rect3 Rect3FromCenterHDim(vec3 center, vec3 hdim)
 {
-    return RECT3(vec3_Diff(center, hdim), vec3_Sum(center, hdim));
+    return RECT3(Vec3Diff(center, hdim), Vec3Sum(center, hdim));
 }
-fn inline rect3 rect3_FromCenterDim(vec3 center, vec3 dim)
+fn inline rect3 Rect3FromCenterDim(vec3 center, vec3 dim)
 {
-    return rect3_FromCenterHDim(center, vec3_Scale(0.5, dim));
+    return Rect3FromCenterHDim(center, Vec3Scale(0.5, dim));
 }
-fn inline rect3 rect3_FromMinDim(vec3 min, vec3 dim)
+fn inline rect3 Rect3FromMinDim(vec3 min, vec3 dim)
 {
-    return RECT3(min, vec3_Sum(min, dim));
-}
-
-fn inline vec3 rect3_GetCenter(rect3 r)
-{
-    return vec3_Scale(0.5, vec3_Sum(r.min, r.max));
+    return RECT3(min, Vec3Sum(min, dim));
 }
 
-fn inline rect3 rect3_AddRadius(rect3 r, vec3 radius)
+fn inline vec3 Rect3GetCenter(rect3 r)
+{
+    return Vec3Scale(0.5, Vec3Sum(r.min, r.max));
+}
+
+fn inline rect3 Rect3AddRadius(rect3 r, vec3 radius)
 {
     rect3 result;
-    result.min = vec3_Diff(r.min, radius);
-    result.max = vec3_Sum(r.max, radius);
+    result.min = Vec3Diff(r.min, radius);
+    result.max = Vec3Sum(r.max, radius);
     return result;
 }
 
-fn inline b32 rect3_IsInRect(rect3 r, vec3 test)
+fn inline b32 Rect3IsInRect(rect3 r, vec3 test)
 {
     b32 result =
         ((test.x >= r.min.x) && (test.y >= r.min.y) && (test.z >= r.min.z) &&
@@ -375,7 +375,7 @@ fn inline b32 rect3_IsInRect(rect3 r, vec3 test)
     return result;
 }
 
-fn inline vec3 rect3_GetBarycentric(rect3 r, vec3 p)
+fn inline vec3 Rect3GetBarycentric(rect3 r, vec3 p)
 {
     vec3 result;
     result.x = SafeRatio0(p.x - r.min.x, r.max.x - r.min.x);
@@ -385,7 +385,7 @@ fn inline vec3 rect3_GetBarycentric(rect3 r, vec3 p)
     return result;
 }
 
-fn inline b32 rect3_Intersects(rect3 a, rect3 b)
+fn inline b32 Rect3Intersects(rect3 a, rect3 b)
 {
     b32 result = !((b.max.x <= a.min.x) || (b.min.x >= a.max.x) ||
                    (b.max.y <= a.min.y) || (b.min.y >= a.max.y) ||
@@ -393,7 +393,7 @@ fn inline b32 rect3_Intersects(rect3 a, rect3 b)
     return (result);
 }
 
-fn inline rect2 rect3_ToRect2XY(rect3 r)
+fn inline rect2 Rect3ToRect2XY(rect3 r)
 {
     rect2 result;
     result.min = r.min.xy;

@@ -146,32 +146,32 @@ union mat4 {
 
 // Aliases
 
-#define VEC2_EXPANDED(v) ((v).x), ((v).y)
-#define VEC3_EXPANDED(v) ((v).x), ((v).y), ((v).z)
-#define VEC4_EXPANDED(v) ((v).x), ((v).y), ((v).z), ((v).w)
+#define VEC2EXPANDED(v) ((v).x), ((v).y)
+#define VEC3EXPANDED(v) ((v).x), ((v).y), ((v).z)
+#define VEC4EXPANDED(v) ((v).x), ((v).y), ((v).z), ((v).w)
 
 // Vector 2D (float) operations
 
 fn vec2 VEC2(f32 x, f32 y);  /* Constructor */
 fn vec2 VEC2i(i32 x, i32 y); /* Constructor from integers */
 
-fn vec2 vec2_FromScalar(f32 scalar);
-fn vec2 vec2_Zero();
-fn vec2 vec2_One();
-fn vec2 vec2_Up();
-fn vec2 vec2_Down();
-fn vec2 vec2_Left();
-fn vec2 vec2_Right();
-fn vec2 vec2_Scale(f32 scalar, vec2 vector); /* Scalar Multiplication */
-fn vec2 vec2_Sum(vec2 a, vec2 b);            /* Inner Product */
-fn vec2 vec2_Diff(vec2 a, vec2 b);           /* Substraction */
-fn vec2 vec2_Perp(vec2 v);                   /* Calculate Perpendicular */
-fn vec2 vec2_Clamp01(vec2 v);                /* Clamp Vector between 0 and 1 */
-fn vec2 vec2_Hadamard(vec2 a, vec2 b);       /* Hadamard Product */
-fn f32 vec2_Inner(vec2 a, vec2 b);           /* Inner Product */
-fn f32 vec2_LenSq(vec2 v);                   /* Get the Length Squared */
-fn f32 vec2_Len(vec2 v);                     /* Get the Length */
-fn vec2 vec2_Normalize(vec2 v);              /* Normalize Vector */
+fn vec2 Vec2FromScalar(f32 scalar);
+fn vec2 Vec2Zero();
+fn vec2 Vec2One();
+fn vec2 Vec2Up();
+fn vec2 Vec2Down();
+fn vec2 Vec2Left();
+fn vec2 Vec2Right();
+fn vec2 Vec2Scale(f32 scalar, vec2 vector); /* Scalar Multiplication */
+fn vec2 Vec2Sum(vec2 a, vec2 b);            /* Inner Product */
+fn vec2 Vec2Diff(vec2 a, vec2 b);           /* Substraction */
+fn vec2 Vec2Perp(vec2 v);                   /* Calculate Perpendicular */
+fn vec2 Vec2Clamp01(vec2 v);                /* Clamp Vector between 0 and 1 */
+fn vec2 Vec2Hadamard(vec2 a, vec2 b);       /* Hadamard Product */
+fn f32 Vec2Inner(vec2 a, vec2 b);           /* Inner Product */
+fn f32 Vec2LenSq(vec2 v);                   /* Get the Length Squared */
+fn f32 Vec2Len(vec2 v);                     /* Get the Length */
+fn vec2 Vec2Normalize(vec2 v);              /* Normalize Vector */
 
 #if defined(__cplusplus)
 
@@ -182,23 +182,23 @@ fn vec2 VEC2(i32 x, i32 y)
 
 inline vec2 operator*(f32 scalar, vec2 vector)
 {
-    return vec2_Scale(scalar, vector);
+    return Vec2Scale(scalar, vector);
 }
 
 inline vec2 operator*(vec2 vector, f32 scalar)
 {
-    return vec2_Scale(scalar, vector);
+    return Vec2Scale(scalar, vector);
 }
 
 inline vec2 operator/(vec2 vector, f32 scalar)
 {
     AssertAlways(scalar != 0);
-    return vec2_Scale(1 / scalar, vector);
+    return Vec2Scale(1 / scalar, vector);
 }
 inline vec2 operator/(f32 scalar, vec2 vector)
 {
     AssertAlways(scalar != 0);
-    return vec2_Scale(1 / scalar, vector);
+    return Vec2Scale(1 / scalar, vector);
 }
 
 inline vec2 &operator*=(vec2 &vector, f32 scalar)
@@ -216,7 +216,7 @@ inline vec2 &operator/=(vec2 &vector, f32 scalar)
 
 inline vec2 operator+(vec2 a, vec2 b)
 {
-    return vec2_Sum(a, b);
+    return Vec2Sum(a, b);
 }
 
 inline vec2 &operator+=(vec2 &a, vec2 b)
@@ -227,7 +227,7 @@ inline vec2 &operator+=(vec2 &a, vec2 b)
 
 inline vec2 operator-(vec2 a, vec2 b)
 {
-    return vec2_Diff(a, b);
+    return Vec2Diff(a, b);
 }
 
 inline vec2 &operator-=(vec2 &a, vec2 b)
@@ -242,15 +242,15 @@ inline vec2 &operator-=(vec2 &a, vec2 b)
 
 fn vec3 VEC3(f32 x, f32 y, f32 z);           /* Constructor */
 fn vec3 VEC3i(i32 x, i32 y, i32 z);          /* Constructor from integers */
-fn vec3 vec3_Scale(f32 scalar, vec3 vector); /* Scalar Multiplication */
-fn vec3 vec3_Sum(vec3 a, vec3 b);            /* Inner Product */
-fn vec3 vec3_Diff(vec3 a, vec3 b);           /* Substraction */
-fn vec3 vec3_Clamp01(vec3 v);                /* Clamp Vector between 0 and 1 */
-fn vec3 vec3_Hadamard(vec3 a, vec3 b);       /* Hadamard Product */
-fn f32 vec3_Inner(vec3 a, vec3 b);           /* Inner Product */
-fn f32 vec3_LenSq(vec3 v);                   /* Get the Length Squared */
-fn f32 vec3_Len(vec3 v);                     /* Get the Length */
-fn vec3 vec3_Normalize(vec3 v);              /* Normalize Vector */
+fn vec3 Vec3Scale(f32 scalar, vec3 vector); /* Scalar Multiplication */
+fn vec3 Vec3Sum(vec3 a, vec3 b);            /* Inner Product */
+fn vec3 Vec3Diff(vec3 a, vec3 b);           /* Substraction */
+fn vec3 Vec3Clamp01(vec3 v);                /* Clamp Vector between 0 and 1 */
+fn vec3 Vec3Hadamard(vec3 a, vec3 b);       /* Hadamard Product */
+fn f32 Vec3Inner(vec3 a, vec3 b);           /* Inner Product */
+fn f32 Vec3LenSq(vec3 v);                   /* Get the Length Squared */
+fn f32 Vec3Len(vec3 v);                     /* Get the Length */
+fn vec3 Vec3Normalize(vec3 v);              /* Normalize Vector */
 
 #if defined(__cplusplus)
 fn vec3 VEC3(i32 x, i32 y, i32 z)
@@ -260,23 +260,23 @@ fn vec3 VEC3(i32 x, i32 y, i32 z)
 
 inline vec3 operator*(f32 scalar, vec3 vector)
 {
-    return vec3_Scale(scalar, vector);
+    return Vec3Scale(scalar, vector);
 }
 
 inline vec3 operator*(vec3 vector, f32 scalar)
 {
-    return vec3_Scale(scalar, vector);
+    return Vec3Scale(scalar, vector);
 }
 
 inline vec3 operator/(vec3 vector, f32 scalar)
 {
     AssertAlways(scalar != 0);
-    return vec3_Scale(1 / scalar, vector);
+    return Vec3Scale(1 / scalar, vector);
 }
 inline vec3 operator/(f32 scalar, vec3 vector)
 {
     AssertAlways(scalar != 0);
-    return vec3_Scale(1 / scalar, vector);
+    return Vec3Scale(1 / scalar, vector);
 }
 
 inline vec3 &operator*=(vec3 &vector, f32 scalar)
@@ -294,7 +294,7 @@ inline vec3 &operator/=(vec3 &vector, f32 scalar)
 
 inline vec3 operator+(vec3 a, vec3 b)
 {
-    return vec3_Sum(a, b);
+    return Vec3Sum(a, b);
 }
 
 inline vec3 &operator+=(vec3 &a, vec3 b)
@@ -305,7 +305,7 @@ inline vec3 &operator+=(vec3 &a, vec3 b)
 
 inline vec3 operator-(vec3 a, vec3 b)
 {
-    return vec3_Diff(a, b);
+    return Vec3Diff(a, b);
 }
 
 inline vec3 &operator-=(vec3 &a, vec3 b)
@@ -321,15 +321,15 @@ inline vec3 &operator-=(vec3 &a, vec3 b)
 fn vec4 VEC4(f32 r, f32 g, f32 b, f32 a);    /* Constructor */
 fn vec4 VEC4i(i32 r, i32 g, i32 b, i32 a);   /* Constructor from integers */
 fn vec4 VEC4u(u32 r, u32 g, u32 b, u32 a);   /* Constructor from integers */
-fn vec4 vec4_Scale(f32 scalar, vec4 vector); /* Scalar Multiplication */
-fn vec4 vec4_Sum(vec4 a, vec4 b);            /* Inner Product */
-fn vec4 vec4_Diff(vec4 a, vec4 b);           /* Substraction */
-fn vec4 vec4_Clamp01(vec4 v);                /* Clamp Vector between 0 and 1 */
-fn vec4 vec4_Hadamard(vec4 a, vec4 b);       /* Hadamard Product */
-fn f32 vec4_Inner(vec4 a, vec4 b);           /* Inner Product */
-fn f32 vec4_LenSq(vec4 v);                   /* Get the Length Squared */
-fn f32 vec4_Len(vec4 v);                     /* Get the Length */
-fn vec4 vec4_Normalize(vec4 v);              /* Normalize Vector */
+fn vec4 Vec4Scale(f32 scalar, vec4 vector); /* Scalar Multiplication */
+fn vec4 Vec4Sum(vec4 a, vec4 b);            /* Inner Product */
+fn vec4 Vec4Diff(vec4 a, vec4 b);           /* Substraction */
+fn vec4 Vec4Clamp01(vec4 v);                /* Clamp Vector between 0 and 1 */
+fn vec4 Vec4Hadamard(vec4 a, vec4 b);       /* Hadamard Product */
+fn f32 Vec4Inner(vec4 a, vec4 b);           /* Inner Product */
+fn f32 Vec4LenSq(vec4 v);                   /* Get the Length Squared */
+fn f32 Vec4Len(vec4 v);                     /* Get the Length */
+fn vec4 Vec4Normalize(vec4 v);              /* Normalize Vector */
 
 #if defined(__cplusplus)
 fn vec4 VEC4(i32 r, i32 g, i32 b, i32 a)
@@ -344,23 +344,23 @@ fn vec4 VEC4(u32 r, u32 g, u32 b, u32 a)
 
 inline vec4 operator*(f32 scalar, vec4 vector)
 {
-    return vec4_Scale(scalar, vector);
+    return Vec4Scale(scalar, vector);
 }
 
 inline vec4 operator*(vec4 vector, f32 scalar)
 {
-    return vec4_Scale(scalar, vector);
+    return Vec4Scale(scalar, vector);
 }
 
 inline vec4 operator/(vec4 vector, f32 scalar)
 {
     AssertAlways(scalar != 0);
-    return vec4_Scale(1 / scalar, vector);
+    return Vec4Scale(1 / scalar, vector);
 }
 inline vec4 operator/(f32 scalar, vec4 vector)
 {
     AssertAlways(scalar != 0);
-    return vec4_Scale(1 / scalar, vector);
+    return Vec4Scale(1 / scalar, vector);
 }
 
 inline vec4 &operator*=(vec4 &vector, f32 scalar)
@@ -378,7 +378,7 @@ inline vec4 &operator/=(vec4 &vector, f32 scalar)
 
 inline vec4 operator+(vec4 a, vec4 b)
 {
-    return vec4_Sum(a, b);
+    return Vec4Sum(a, b);
 }
 
 inline vec4 &operator+=(vec4 &a, vec4 b)
@@ -389,7 +389,7 @@ inline vec4 &operator+=(vec4 &a, vec4 b)
 
 inline vec4 operator-(vec4 a, vec4 b)
 {
-    return vec4_Diff(a, b);
+    return Vec4Diff(a, b);
 }
 
 inline vec4 &operator-=(vec4 &a, vec4 b)
@@ -404,44 +404,44 @@ inline vec4 &operator-=(vec4 &a, vec4 b)
 
 fn rect2 RECT2(vec2 min, vec2 max); /* Constructor from a pair of vec2 */
 fn rect2 RECT2C(f32 min_x, f32 min_y, f32 max_x, f32 max_y); /* Constructor */
-fn rect2 rect2_FromCenterHDim(
+fn rect2 Rect2FromCenterHDim(
     vec2 center, vec2 hdim); /* Constructor from a center and half the dim */
-fn rect2 rect2_FromCenterDim(
+fn rect2 Rect2FromCenterDim(
     vec2 center, vec2 dim); /* Constructor from a center and a dim */
-fn rect2 rect2_FromMinDim(vec2 min,
+fn rect2 Rect2FromMinDim(vec2 min,
                           vec2 dim); /* Constructor from a min and a dim */
-fn vec2 rect2_GetCenter(rect2 r);
-fn rect2 rect2_AddRadius(rect2 r,
+fn vec2 Rect2GetCenter(rect2 r);
+fn rect2 Rect2AddRadius(rect2 r,
                          vec2 radius); /* Add a raius to the rectangle */
-fn b32 rect2_IsInRect(rect2 r,
+fn b32 Rect2IsInRect(rect2 r,
                       vec2 test); /* Test if a point is in the rectangle */
-fn vec2 rect2_GetBarycentric(rect2 r, vec2 p); /*TODO*/
-fn b32 rect2_Intersects(rect2 a, rect2 b);
+fn vec2 Rect2GetBarycentric(rect2 r, vec2 p); /*TODO*/
+fn b32 Rect2Intersects(rect2 a, rect2 b);
 
 // Recntangle 3D Operations
 fn rect3 RECT3(vec3 min, vec3 max);
 fn rect3 RECT3C(f32 min_x, f32 min_y, f32 min_z, f32 max_x, f32 max_y,
                 f32 max_z); /* Constructor */
-fn rect3 rect3_FromCenterHDim(vec3 center, vec3 hdim);
-fn rect3 rect3_FromCenterDim(vec3 center, vec3 dim);
-fn rect3 rect3_FromMinDim(vec3 min, vec3 dim);
-fn vec3 rect3_GetCenter(rect3 r);
-fn rect3 rect3_AddRadius(rect3 r, vec3 radius);
-fn b32 rect3_IsInRect(rect3 r,
+fn rect3 Rect3FromCenterHDim(vec3 center, vec3 hdim);
+fn rect3 Rect3FromCenterDim(vec3 center, vec3 dim);
+fn rect3 Rect3FromMinDim(vec3 min, vec3 dim);
+fn vec3 Rect3GetCenter(rect3 r);
+fn rect3 Rect3AddRadius(rect3 r, vec3 radius);
+fn b32 Rect3IsInRect(rect3 r,
                       vec3 test); /* Test if a point is in the rectangle */
-fn vec3 rect3_GetBarycentric(rect3 r, vec3 p); /*TODO*/
-fn b32 rect3_Intersects(rect3 a, rect3 b);
-fn rect2 rect3_ToRect2XY(rect3 r);
+fn vec3 Rect3GetBarycentric(rect3 r, vec3 p); /*TODO*/
+fn b32 Rect3Intersects(rect3 a, rect3 b);
+fn rect2 Rect3ToRect2XY(rect3 r);
 
 // TODO: Matrix Operations
 fn mat3 MAT3(f32 diagonal);
-fn mat3 mat3_Mul(mat3 a, mat3 b);
+fn mat3 Mat3Mul(mat3 a, mat3 b);
 
 // fn mat3 make_translate_3x3f32(Vec2F32 delta);
 // fn mat3 make_Scale_3x3f32(Vec2F32 scale);
 
 // fn mat4 MAT4(f32 diagonal);
-// fn mat4 mat4_mul(mat4 a, mat4 b);
+// fn mat4 Mat4mul(mat4 a, mat4 b);
 // fn mat4 make_translate_4x4f32(Vec3F32 delta);
 // fn mat4 make_Scale_4x4f32(Vec3F32 scale);
 // fn mat4 make_perspective_4x4f32(F32 fov, F32 aspect_ratio, F32 near_z, F32
