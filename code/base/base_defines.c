@@ -1,10 +1,8 @@
-#include "base_defines.h"
-
 // Range Constructors
 
-fn inline srange32 SRANGE32(i32 start, i32 end)
+fn inline Srange32 SRANGE32(i32 start, i32 end)
 {
-    srange32 result = {start, end};
+    Srange32 result = {start, end};
     if (end < start)
     {
         result.start = end;
@@ -12,9 +10,9 @@ fn inline srange32 SRANGE32(i32 start, i32 end)
     }
     return result;
 }
-fn inline range32 RANGE32(u32 start, u32 end)
+fn inline Range32 RANGE32(u32 start, u32 end)
 {
-    range32 result = {start, end};
+    Range32 result = {start, end};
     if (end < start)
     {
         result.start = end;
@@ -22,9 +20,9 @@ fn inline range32 RANGE32(u32 start, u32 end)
     }
     return result;
 }
-fn inline srange SRANGE64(i64 start, i64 end)
+fn inline Srange64 SRANGE64(i64 start, i64 end)
 {
-    srange result;
+    Srange64 result;
     result.start = start;
     result.end = end;
     if (end < start)
@@ -34,9 +32,9 @@ fn inline srange SRANGE64(i64 start, i64 end)
     }
     return result;
 }
-fn inline range RANGE64(u64 start, u64 end)
+fn inline Range64 RANGE64(u64 start, u64 end)
 {
-    range result;
+    Range64 result;
     result.start = start;
     result.end = end;
     if (end < start)
@@ -46,9 +44,9 @@ fn inline range RANGE64(u64 start, u64 end)
     }
     return result;
 }
-fn inline frange FRANGE32(f32 start, f32 end)
+fn inline Frange32 FRANGE32(f32 start, f32 end)
 {
-    frange result;
+    Frange32 result;
     result.start = start;
     result.end = end;
     if (end < start)
@@ -58,9 +56,9 @@ fn inline frange FRANGE32(f32 start, f32 end)
     }
     return result;
 }
-fn inline frange64 FRANGE64(f64 start, f64 end)
+fn inline Frange64 FRANGE64(f64 start, f64 end)
 {
-    frange64 result;
+    Frange64 result;
     result.start = start;
     result.end = end;
     if (end < start)
@@ -71,7 +69,7 @@ fn inline frange64 FRANGE64(f64 start, f64 end)
     return result;
 }
 
-fn Densetime to_densetime(Datetime *datetime)
+fn Densetime ToDensetime(Datetime *datetime)
 {
     Densetime result = 0;
     u32 year_econded = (u32)((i32)datetime->year + 0x8000);
@@ -91,7 +89,7 @@ fn Densetime to_densetime(Datetime *datetime)
     return result;
 }
 
-fn Datetime to_datetime(Densetime densetime)
+fn Datetime ToDatetime(Densetime densetime)
 {
     Datetime result = {};
     result.msec = densetime % 1000;
@@ -111,16 +109,16 @@ fn Datetime to_datetime(Densetime densetime)
     return result;
 }
 
-fn u16 safecast_u16(u32 x)
+fn u16 Safecast_u16(u32 x)
 {
-    assert_always(x <= U16_MAX);
+    AssertAlways(x <= U16_MAX);
     u16 result = (u16)x;
     return result;
 }
 
-fn u32 safecast_u32(u64 x)
+fn u32 Safecast_u32(u64 x)
 {
-    assert_always(x <= U32_MAX);
+    AssertAlways(x <= U32_MAX);
     u32 result = (u32)x;
     return result;
 }

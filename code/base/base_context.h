@@ -89,7 +89,7 @@
 #endif
 
 #if !defined(COMPILER_MSVC)
-#define COMPILER_MSCV 0
+#define COMPILER_MSVC 0
 #endif
 
 #if !defined(COMPILER_CLANG)
@@ -168,7 +168,7 @@
 
 #if COMPILER_MSVC
 #define threadvar __declspec(thread)
-#elif COMPILER_CLANG
+#elif COMPILER_CLANG || COMPILER_GCC
 #define threadvar __thread
 #else
 #error threadvar not defined for this compiler.
@@ -194,11 +194,13 @@
 #define shared_export __declspec(dllexport)
 #elif COMPILER_CLANG
 #define shared_export __declspec(dllexport)
+#elif COMPILER_GCC
+#define shared_export __attribute__((visibility("default")))
 #else
 #error shared_export not defined for this compiler
 #endif
 
-#if COMPILER_CLANG || COMPILER_GCC
+#if (COMPILER_CLANG || COMPILER_GCC) && !defined(__cplusplus)
 #define static_assert _Static_assert
 // #else
 // #define StaticAssert static_assert

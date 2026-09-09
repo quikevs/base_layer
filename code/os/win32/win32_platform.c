@@ -1,13 +1,5 @@
-#include "win32_platform.h"
-#include <os/os_system.h>
-#include <os/os_io.h>
-
-#include <base/base_thread_context.h>
-#include <base/base_allocators.h>
-#include <base/base_string.h>
-
 //~ qvs: System Info
-fn OSSystemInfo *os_get_system_info()
+fn OSSystemInfo *OSGetSystemInfo()
 {
     //~ TODO(qvs): I'm not sure if i want to check this flag every time I need
     // system info.Maybe enforcing initialization at the start of the programm
@@ -38,36 +30,35 @@ fn OSSystemInfo *os_get_system_info()
 
 //~ qvs: Memory Functions
 
-fn inline void *os_memory_reserve(u64 size)
+fn inline void *OSMemoryReserve(u64 size)
 {
     void *result = VirtualAlloc(0, size, MEM_RESERVE, PAGE_READWRITE);
     return result;
 }
 
-fn inline b32 os_memory_commit(void *ptr, u64 size)
+fn inline b32 OSMemoryCommit(void *ptr, u64 size)
 {
     b32 result = (VirtualAlloc(ptr, size, MEM_COMMIT, PAGE_READWRITE) != 0);
     return result;
 }
 
-fn inline void os_memory_decommit(void *ptr, u64 size)
+fn inline void OSMemoryDecommit(void *ptr, u64 size)
 {
     VirtualFree(ptr, size, MEM_DECOMMIT);
 }
 
-fn inline void os_memory_release(void *ptr, u64 size)
+fn inline void OSMemoryRelease(void *ptr, u64 size)
 {
     VirtualFree(ptr, 0, MEM_RELEASE);
 }
 
 //~ qvs: File Handlign
-
-fn OSHandle os_file_open(str path, OSFileAccessFlag flags)
+fn OSHandle OSFileOpen(str path, OSFileAccessFlag flags)
 {
     OSHandle result = {0};
-    Scratch scratch = thread_context_scratch_begin(0, 0);
+    Scratch scratch = ThreadContextScratchBegin(0, 0);
 
-    wstr path_w = wstr_from_str(scratch.arena, path);
+    wstr path_w = WstrFromStr(scratch.arena, path);
 
     DWORD access_flags = 0;
     DWORD share_mode = 0;
@@ -122,13 +113,12 @@ fn OSHandle os_file_open(str path, OSFileAccessFlag flags)
         DWORD err = GetLastError();
         (void)err;
     }
-    thread_context_scratch_end(scratch);
+    ThreadContextScratchEnd(scratch);
     return result;
 }
-
-fn inline b32 os_file_close(OSHandle file)
+fn inline b32 OSFileClose(OSHandle file)
 {
-    if (os_handle_match(file, os_handle_zero()))
+    if (OSHandleMatch(file, OSHandleZero()))
     {
         return true;
     }
@@ -137,9 +127,9 @@ fn inline b32 os_file_close(OSHandle file)
     return (b32)result;
 }
 
-fn u64 os_file_read(OSHandle file, u8 *buffer, range read_range)
+fn u64 OSFileRead(OSHandle file, u8 *buffer, range read_range)
 {
-    if (os_handle_match(file, os_handle_zero()))
+    if (OSHandleMatch(file, OSHandleZero()))
     {
         return 0;
     }
@@ -150,7 +140,7 @@ fn u64 os_file_read(OSHandle file, u8 *buffer, range read_range)
     while (offset != read_range.end)
     {
         u64 total_to_read = read_range.end - offset;
-        u32 to_read = (u32)min(U32_MAX, total_to_read);
+        u32 to_read = (u32)Min(U32_MAX, total_to_read);
         DWORD bytes_read = 0;
         OVERLAPPED overlapped = {0};
         overlapped.Offset = (u32)offset;
@@ -168,10 +158,10 @@ fn u64 os_file_read(OSHandle file, u8 *buffer, range read_range)
     return total_read_size;
 }
 
-fn Buffer os_file_read_into_arena(Arena *arena, str path8)
+fn Buffer OSFileReadIntoArena(Arena *arena, str path8)
 {
     Buffer result = {0};
-    OSHandle handle = os_file_open(path8, FileAccessFlag_Read);
+    OSHandle handle = OSFileOpen(path8, FileAccessFlag_Read);
 
     if ((HANDLE)handle.U64[0] != INVALID_HANDLE_VALUE)
     {
@@ -180,12 +170,12 @@ fn Buffer os_file_read_into_arena(Arena *arena, str path8)
         LARGE_INTEGER size;
         if (GetFileSizeEx((HANDLE)handle.U64[0], &size) != 0)
         {
-            Scratch restore_point = scratch_begin(
+            Scratch restore_point = ScratchBegin(
                 arena); // Creates a roollback point in case read fails
-            u8 *memory_buffer = arena_push_array(arena, u8, size.QuadPart);
+            u8 *memory_buffer = ArenaPush_array(arena, u8, size.QuadPart);
 
-            u64 bytes_read = os_file_read(handle, memory_buffer,
-                                          RANGE64(0, (u64)size.QuadPart));
+            u64 bytes_read = OSFileRead(handle, memory_buffer,
+                                        RANGE64(0, (u64)size.QuadPart));
 
             if (bytes_read != 0)
             {
@@ -195,7 +185,7 @@ fn Buffer os_file_read_into_arena(Arena *arena, str path8)
             else
             {
                 // Free allocated resouces
-                scratch_end(restore_point);
+                ScratchEnd(restore_point);
             }
         }
         CloseHandle((HANDLE)handle.U64[0]);

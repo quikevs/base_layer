@@ -1,8 +1,6 @@
 #if !defined(__OS_SYSTEM_H__)
 #define __OS_SYSTEM_H__
 
-#include <base/base_defines.h>
-
 typedef struct OSSystemInfo OSSystemInfo;
 struct OSSystemInfo
 {
@@ -13,6 +11,6 @@ struct OSSystemInfo
 
 global OSSystemInfo os_system_info = {0};
 
-fn OSSystemInfo *os_get_system_info();
+fn OSSystemInfo *OSGetSystemInfo();
 
 #endif // __OS_SYSTEM_H__

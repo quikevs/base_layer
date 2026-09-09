@@ -1,45 +1,42 @@
 
-#include "base_defines.h"
-#include "base_thread_context.h"
-
 thread_static ThreadContext *thread_context_local;
 
-fn ThreadContext *thread_context_alloc()
+fn ThreadContext *ThreadContextAlloc()
 {
-    Arena *arena0 = arena_init();
-    Arena *arena1 = arena_init();
+    Arena *arena0 = ArenaInit();
+    Arena *arena1 = ArenaInit();
 
-    ThreadContext *thread_context = arena_push_array(arena0, ThreadContext, 1);
+    ThreadContext *thread_context = ArenaPush_array(arena0, ThreadContext, 1);
     thread_context->arenas[0] = arena0;
     thread_context->arenas[1] = arena1;
 
     return thread_context;
 };
 
-fn void thread_context_release(ThreadContext *thread_context)
+fn void ThreadContextRelease(ThreadContext *thread_context)
 {
-    arena_release(thread_context->arenas[1]);
-    arena_release(thread_context->arenas[0]);
+    ArenaRelease(thread_context->arenas[1]);
+    ArenaRelease(thread_context->arenas[0]);
 }
 
-fn inline void thread_context_select(ThreadContext *thread_context)
+fn inline void ThreadContextSelect(ThreadContext *thread_context)
 {
     thread_context_local = thread_context;
 }
-fn inline ThreadContext *thread_context_selected()
+fn inline ThreadContext *ThreadContextSelected()
 {
     return thread_context_local;
 }
 
 //~ qvs: Scratch Arenas
-fn Arena *thread_context_get_scratch(Arena **conflicts, u64 count)
+fn Arena *ThreadContextGetScratch(Arena **conflicts, u64 count)
 {
-    ThreadContext *tc = thread_context_selected();
+    ThreadContext *tc = ThreadContextSelected();
 
     Arena *result = 0;
     Arena **arena_ptr = tc->arenas;
 
-    for (u64 i = 0; i < array_count(tc->arenas); ++i, ++arena_ptr)
+    for (u64 i = 0; i < ArrayCount(tc->arenas); ++i, ++arena_ptr)
     {
         Arena **conflicts_ptr = conflicts;
         b32 has_conflict = false;
@@ -60,3 +57,4 @@ fn Arena *thread_context_get_scratch(Arena **conflicts, u64 count)
     }
     return result;
 }
+

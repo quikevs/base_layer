@@ -1,11 +1,31 @@
-#if !defined(BASE_STRINGS_H)
-#define BASE_STRINGS_H
+#if !defined(BASE_STRING_H)
 
-#include "base_defines.h"
-#include "base_allocators.h"
+// String Views
 
-// String Lists structs:
-//
+typedef Buffer str;
+
+/*
+
+ Struct Buffer defined in base_defines.h as:
+
+typedef struct Buffer Buffer;
+struct Buffer
+{
+    u8 *data;
+    u64 size;
+};
+
+ */
+
+typedef struct wstr wstr;
+struct wstr
+{
+    u16 *data;
+    u64 size;
+};
+
+// String Lists
+
 typedef struct str_node str_node;
 struct str_node
 {
@@ -75,7 +95,6 @@ struct StringJoin
 };
 
 // Path Utility Functions and structs
-
 typedef u16 PathStyle;
 enum
 {
@@ -91,125 +110,148 @@ enum
 #endif
 };
 
-fn str STR(u8 *data, u64 size); /* String Constructor */
-fn str STRFV(Arena *arena, i8 *fmt,
-             va_list args); /* String Constructor with VA format input*/
-fn str STRF(Arena *arena, i8 *fmt,
-            ...); /* String constructor with format input */
+// String Functions
 
-fn wstr WSTR(u16 *data, u64 size); /* 16 bit-String Constructor */
+/* String Constructors */
+
+fn str STR(u8 *data, u64 size);
+fn str STRFV(Arena *arena, char *fmt, va_list args);
+fn str STRF(Arena *arena, char *fmt, ...);
+
+fn wstr WSTR(u16 *data, u64 size);
 
 #define S(s) STR((u8 *)(s), sizeof(s) - 1)
-#define S_LIT(s) {(u8 *)(s), sizeof(s) - 1}
+#define S_LIT(s)                                                               \
+    {                                                                          \
+        (u8 *)(s), sizeof(s) - 1                                               \
+    }
 #define WS(s) WSTR((u16 *)(s), sizeof(s) - 1)
-#define S_EXPAND(s) (int)((s).size), ((s).data)
+
+/* As Format Strings */
+
 #define STR_FMT "%.*s"
+#define S_EXPAND(s) (int)((s).size), ((s).data)
 
-fn u64 cstr_len(i8 *str);   /* Computes the Len of a C-string */
-fn u64 cwstr_len(u16 *str); /* Computes the len of a wide C-string */
+/* Len of a C-string */
+fn u64 CstrLen(char *str);
+fn u64 CwstrLen(u16 *str);
 
-fn str str_range(u8 *first, u8 *opl);     /* Get a substring */
-fn wstr wstr_range(u16 *first, u16 *opl); /* Get a w-substring */
+/* Get a substring */
+fn str StrRange(u8 *first, u8 *opl);
+fn wstr WstrRange(u16 *first, u16 *opl);
 
-fn str str_empty();   /* Creates an empty str */
-fn wstr wstr_empty(); /* Creates an empty wstr */
+/* Creates an empty str */
+fn str StrEmpty();
+fn wstr WstrEmpty();
 
-fn str str_cstr(i8 *cstr);    /* Creates an str from a C-String*/
-fn wstr wstr_cstr(u16 *cstr); /* Creates a wstr from a CW-String */
+/* Creates an str from a C-String*/
+fn str StrCstr(char *cstr);
+fn wstr WstrCstr(u16 *cwstr);
 
-fn Codepoint utf8_decode(u8 *str,
-                         u64 cap); /* Get a single codepoint of a utf8 string */
-fn Codepoint utf16_decode(
-    u16 *str, u64 cap); /* Get a single codepoint from a utf16 string */
+/* Get single codepoint from utf8 string */
+fn Codepoint Utf8Decode(u8 *str, u64 cap);
 
-fn u32 utf8_encode(u32 codepoint,
-                   u8 *out_str); /* Encode a codepoint into a utf-8 rep */
-fn u32 utf16_encode(u32 codepoint,
-                    u16 *out_str); /* Encode a codepoint into a utf-16 rep */
+/* Get a single codepoint from a utf16 string */
+fn Codepoint Utf16Decode(u16 *str, u64 cap);
 
-fn str str_from_wstr(Arena *arena, wstr str); /* Convert a wstr into a str */
-fn wstr wstr_from_str(Arena *arena, str str); /* Convert a str into a wstr */
+/* Encode a codepoint into a utf-8 rep */
+fn u32 Utf8Encode(u32 codepoint, u8 *out_str);
 
-fn str str_copy(Arena *arena, str source);    /* Copy a str */
-fn wstr wstr_copy(Arena *arena, wstr source); /* Copy a wstr */
+/* Encode a codepoint into a utf-16 rep */
+fn u32 Utf16Encode(u32 codepoint, u16 *out_str);
 
-fn str str_slice(str str, u64 start,
-                 u64 opl); /* Slice a str with a start and end positions */
-fn wstr
-wstr_slice(wstr str, u64 start,
-           u64 opl); /* Slice a wstr with a strart and an end positions */
+/* Convert a wstr into a str */
+fn str Strfrom_wstr(Arena *arena, wstr str);
 
-fn str str_cat(Arena *arena, str a, str b); /* Concatenate 2 strs */
+/* Convert a str into a wstr */
+fn wstr Wstrfrom_str(Arena *arena, str str);
 
-#define slice(S, RANGE) str_slice((S), (RANGE))
+/* String Copy */
+fn str StrCopy(Arena *arena, str source);
+fn wstr WstrCopy(Arena *arena, wstr source);
 
-fn str str_prefix(str s, u64 len); /* Get the prefix of a str */
-fn str str_suffix(str s, u64 len); /* Get the suffic of a str */
-fn str str_skip(str s, u64 len);   /* Skip an amount of chars in a str */
-fn str str_chop(str s, u64 amt);   /* Chop an amount of chars from a str */
+/* String Slicing */
+fn str StrSlice(str str, u64 start, u64 opl);
+fn wstr WstrSlice(wstr str, u64 start, u64 opl);
 
-typedef b32 (*char_is_fn)(u8 c);
+/* Concatenate 2 strs */
+fn str StrCat(Arena *arena, str a, str b);
 
-fn str str_trim(str s);       /* Trim a str */
-fn str str_trim_right(str s); /* Trim right a str */
-fn str str_trim_left(str s);  /* Trim left a str */
+/* Get the prefix of a str */
+fn str StrPrefix(str s, u64 len);
 
-#define trim(s) str_trim((s))
-#define trimr(s) str_trim_right((s))
-#define triml(s) str_trim_left((s))
-#define preffix(S, LEN) str_preffix((S), (LEN))
-#define suffix(S, LEN) str_suffix((S), (LEN))
-#define skip(S, LEN) str_skip((S), (LEN))
-#define chop(S, LEN) str_chop((S), (LEN))
+/* Get the suffix of a str */
+fn str StrSuffix(str s, u64 len);
+
+/* Skip an amount of chars in a str */
+fn str StrSkip(str s, u64 len);
+
+/* Chop an amount of chars from a str */
+fn str StrChop(str s, u64 amt);
+
+/* Trimmers a str */
+fn str StrTrim(str s);
+fn str StrTrimRight(str s);
+fn str StrTrimLeft(str s);
+
+#define Trim(s) StrTrim((s))
+#define TrimR(s) StrTrimRight((s))
+#define TrimL(s) StrTrimLeft((s))
+#define Preffix(S, LEN) StrPreffix((S), (LEN))
+#define Suffix(S, LEN) StrSuffix((S), (LEN))
+#define Skip(S, LEN) StrSkip((S), (LEN))
+#define Chop(S, LEN) StrChop((S), (LEN))
 
 //~ Helper Functions
+typedef b32 (*CharIs_fn)(u8 c);
 
-fn b32 char_is_space(u8 c);
-fn b32 char_is_upper(u8 c);
-fn b32 char_is_lower(u8 c);
-fn b32 char_is_alpha(u8 c);
-fn b32 char_is_slash(u8 c);
-fn b32 char_is_digit(u8 c, u32 base);
+fn b32 CharIs_space(u8 c);
+fn b32 CharIs_upper(u8 c);
+fn b32 CharIs_lower(u8 c);
+fn b32 CharIs_alpha(u8 c);
+fn b32 CharIs_slash(u8 c);
+fn b32 CharIs_digit(u8 c, u32 base);
 
-fn b32 char_is_dot(u8 c);
-fn b32 char_is_param(u8 c, u8 compare);
+fn b32 CharIs_dot(u8 c);
+fn b32 CharIs_param(u8 c, u8 compare);
 
-fn u8 lowerc(u8 c);
-fn u8 upperc(u8 c);
-fn u8 fix_slashc(u8 c);
+fn u8 LowerChar(u8 c);
+fn u8 UpperChar(u8 c);
+fn u8 FixSlashChar(u8 c);
 
-fn str lowers(Arena *arena, str str);
-fn str uppers(Arena *arena, str str);
-fn str fix_slashs(Arena *arena, str s);
+fn str LowerStr(Arena *arena, str str);
+fn str UpperStr(Arena *arena, str str);
+fn str FixSlashStr(Arena *arena, str s);
 
-fn b32 str_match(str a, str b, StringMatchFlags flags);
+fn b32 StrMatch(str a, str b, StringMatchFlags flags);
 
-//~ qvs: str_list methods
-fn str_node *str_list_push_node(str_list *list, str_node *node);
+// String List Methods
+
+fn str_node *StrListPushNode(str_list *list, str_node *node);
 fn str_node *
-str_list_push_node_set_string(str_list *list, str_node *node, str string);
+StrListPushNodeSetString(str_list *list, str_node *node, str string);
 
-fn str_node *str_list_push_node_front(str_list *list, str_node *node);
+fn str_node *StrListPushNodeFront(str_list *list, str_node *node);
 fn str_node *
-str_list_push_node_front_set_string(str_list *list, str_node *node, str string);
+StrListPushNodeFrontSetString(str_list *list, str_node *node, str string);
 
-fn str_node *str_list_push(Arena *arena, str_list *list, str string);
-fn str_node *str_list_pushf(Arena *arena, str_list *list, i8 *fmt, ...);
-fn str_node *str_list_push_front(Arena *arena, str_list *list, str string);
-fn str_node *str_list_push_frontf(Arena *arena, str_list *list, i8 *fmt, ...);
+fn str_node *StrListPush(Arena *arena, str_list *list, str string);
+fn str_node *StrListPushf(Arena *arena, str_list *list, char *fmt, ...);
+fn str_node *StrListPushFront(Arena *arena, str_list *list, str string);
+fn str_node *StrListPushFrontf(Arena *arena, str_list *list, char *fmt, ...);
 
-fn str_node *str_list_pop_front(str_list *list);
+fn str_node *StrListPopFront(str_list *list);
 
-fn str_list str_list_copy(Arena *arena, str_list *list);
+fn str_list StrListCopy(Arena *arena, str_list *list);
 
-fn str_list str_split(Arena *arena, str s, u64 delimiter_count, u8 *delimiters,
+fn str_list StrSplit(Arena *arena, str s, u64 delimiter_count, u8 *delimiters,
                       StringSplitFlags flags);
 
-fn str str_join(Arena *arena, str_list *list, StringJoin params);
+fn str StrJoin(Arena *arena, str_list *list, StringJoin params);
 
 //~ qvs: Helper function to deal with Paths
 
-global read_only struct
+global struct
 {
     str string;
     PathStyle path_style;
@@ -221,17 +263,17 @@ global read_only struct
     {S_LIT("system"), PathStyle_SystemAbsolute},
 };
 
-fn str str_chop_last_slash(str s);
-fn str str_skip_last_slash(str s);
+fn str StrChopLastSlash(str s);
+fn str StrSkipLastSlash(str s);
 
-fn str str_chop_last_dot(str s);
-fn str str_skip_last_dot(str s);
+fn str StrChopLastDot(str s);
+fn str StrSkipLastDot(str s);
 
-fn PathStyle path_style_from_str(str s);
+fn PathStyle PathStyleFromStr(str s);
 
-fn str_list str_split_path(Arena *arena, str s);
+fn str_list StrSplitPath(Arena *arena, str s);
 
-fn str str_path_list_join_by_style(Arena *arena, str_list *path,
+fn str StrPathListJoinByStyle(Arena *arena, str_list *path,
                                    PathStyle style);
 
 // TODO(qvs):
@@ -239,4 +281,5 @@ fn str str_path_list_join_by_style(Arena *arena, str_list *path,
 // - str <=> Integer
 // - str <=> Floats
 
-#endif // BASE_STRINGS_H
+#define BASE_STRING_H
+#endif

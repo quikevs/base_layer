@@ -1,12 +1,6 @@
-//~ qvs: Implementation
-
 #define STB_SPRINTF_DECORATE(name) stb_##name
 #include <libs/stb/stb_sprintf.h>
 #include <stdarg.h>
-
-#include "base_defines.h"
-#include "base_allocators.h"
-#include "base_string.h"
 
 global const u8 integer_symbol_lookup_table[128] = {
     0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
@@ -22,7 +16,6 @@ global const u8 integer_symbol_lookup_table[128] = {
     0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
 };
 
-//~ qvs: Constructor from literal
 fn inline str STR(u8 *data, u64 size)
 {
     str result = {data, size};
@@ -35,8 +28,8 @@ fn inline str STRFV(Arena *arena, char *fmt, va_list args)
     va_copy(args_copy, args);
     u32 size = stb_vsnprintf(0, 0, fmt, args);
     str result = {0};
-    result.data = arena_push_array(arena, u8, size);
-    result.size = stb_vsnprintf((char *)result.data, size, fmt, args_copy);
+    result.data = ArenaPush_array(arena, u8, size + 1);
+    result.size = stb_vsnprintf((char *)result.data, size + 1, fmt, args_copy);
     result.data[size] = 0;
     va_end(args_copy);
     return result;
@@ -57,7 +50,7 @@ fn inline wstr WSTR(u16 *data, u64 size)
     return result;
 }
 
-fn inline u64 cstr_len(char *str)
+fn inline u64 Cstrlen(char *str)
 {
     u64 len = 0;
     if (str)
@@ -70,7 +63,7 @@ fn inline u64 cstr_len(char *str)
     return len;
 };
 
-fn inline u64 cwstr_len(u16 *str)
+fn inline u64 CwstrLen(u16 *str)
 {
     u64 len = 0;
     if (str)
@@ -83,26 +76,26 @@ fn inline u64 cwstr_len(u16 *str)
     return len;
 };
 
-fn inline str str_range(u8 *first, u8 *opl)
+fn inline str StrRange(u8 *first, u8 *opl)
 {
     str result = {first, (u64)(opl - first)};
     return result;
 }
 
-fn inline wstr wstr_range(u16 *first, u16 *opl)
+fn inline wstr WstrRange(u16 *first, u16 *opl)
 {
     wstr result = {first, (u64)(opl - first)};
     return result;
 }
 
 //~ qvs: Empty String Constructor
-fn inline str str_empty()
+fn inline str StrEmpty()
 {
     str result = {0, 0};
     return result;
 }
 
-fn inline wstr wstr_empty()
+fn inline wstr WstrEmpty()
 {
     wstr result = {0, 0};
     return result;
@@ -110,22 +103,22 @@ fn inline wstr wstr_empty()
 
 //~ qvs: Constructor from C-String
 
-fn inline str str_cstr(char *cstr)
+fn inline str StrCstr(char *cstr)
 {
-    str result = {(u8 *)cstr, cstr_len(cstr)};
+    str result = {(u8 *)cstr, Cstrlen(cstr)};
     return result;
 }
 
-fn inline wstr wstr_cstr(u16 *cstr)
+fn inline wstr WstrCstr(u16 *cstr)
 {
-    wstr result = {(u16 *)cstr, cwstr_len(cstr)};
+    wstr result = {(u16 *)cstr, CwstrLen(cstr)};
     return result;
 }
 
 global u8 utf8_class[] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
                           0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 3, 3, 4, 5};
 
-fn Codepoint utf8_decode(u8 *str, u64 cap)
+fn Codepoint Utf8Decode(u8 *str, u64 cap)
 {
     Codepoint result = {1, U32_MAX};
     u8 byte = str[0];
@@ -142,8 +135,8 @@ fn Codepoint utf8_decode(u8 *str, u64 cap)
             u8 cont_byte = str[1];
             if (utf8_class[cont_byte >> 3] == 0)
             {
-                result.codepoint = (byte & bitmask5) << 6;
-                result.codepoint |= (cont_byte & bitmask6);
+                result.codepoint = (byte & BITMASK5) << 6;
+                result.codepoint |= (cont_byte & BITMASK6);
                 result.size = 2;
             }
         }
@@ -155,9 +148,9 @@ fn Codepoint utf8_decode(u8 *str, u64 cap)
             if (utf8_class[cont_byte[0] >> 3] == 0 &&
                 utf8_class[cont_byte[1] >> 3] == 0)
             {
-                result.codepoint = (byte & bitmask4) << 12;
-                result.codepoint |= (cont_byte[0] & bitmask6) << 6;
-                result.codepoint |= (cont_byte[1] & bitmask6);
+                result.codepoint = (byte & BITMASK4) << 12;
+                result.codepoint |= (cont_byte[0] & BITMASK6) << 6;
+                result.codepoint |= (cont_byte[1] & BITMASK6);
                 result.size = 3;
             }
         }
@@ -170,10 +163,10 @@ fn Codepoint utf8_decode(u8 *str, u64 cap)
                 utf8_class[cont_byte[1] >> 3] == 0 &&
                 utf8_class[cont_byte[2] >> 3] == 0)
             {
-                result.codepoint = (byte & bitmask3) << 18;
-                result.codepoint |= (cont_byte[0] & bitmask6) << 12;
-                result.codepoint |= (cont_byte[1] & bitmask6) << 6;
-                result.codepoint |= (cont_byte[2] & bitmask6);
+                result.codepoint = (byte & BITMASK3) << 18;
+                result.codepoint |= (cont_byte[0] & BITMASK6) << 12;
+                result.codepoint |= (cont_byte[1] & BITMASK6) << 6;
+                result.codepoint |= (cont_byte[2] & BITMASK6);
                 result.size = 4;
             }
         }
@@ -182,7 +175,7 @@ fn Codepoint utf8_decode(u8 *str, u64 cap)
     return result;
 }
 
-fn Codepoint utf16_decode(u16 *str, u64 cap)
+fn Codepoint Utf16Decode(u16 *str, u64 cap)
 {
     Codepoint result = {1, U32_MAX};
     result.codepoint = str[0];
@@ -199,7 +192,7 @@ fn Codepoint utf16_decode(u16 *str, u64 cap)
     return result;
 }
 
-fn u32 utf8_encode(u32 codepoint, u8 *out_str)
+fn u32 Utf8Encode(u32 codepoint, u8 *out_str)
 {
     u32 size = 0;
     if (codepoint <= 0x7F)
@@ -209,23 +202,23 @@ fn u32 utf8_encode(u32 codepoint, u8 *out_str)
     }
     else if (codepoint <= 0x7FF)
     {
-        out_str[0] = (u8)((bitmask2 << 6) | ((codepoint >> 6) & bitmask5));
-        out_str[1] = (u8)(bit8 | (codepoint & bitmask6));
+        out_str[0] = (u8)((BITMASK2 << 6) | ((codepoint >> 6) & BITMASK5));
+        out_str[1] = (u8)(BIT8 | (codepoint & BITMASK6));
         size = 2;
     }
     else if (codepoint <= 0xFFFF)
     {
-        out_str[0] = (u8)((bitmask3 << 5) | ((codepoint >> 12) & bitmask4));
-        out_str[1] = (u8)(bit8 | ((codepoint >> 6) & bitmask6));
-        out_str[2] = (u8)(bit8 | (codepoint & bitmask6));
+        out_str[0] = (u8)((BITMASK3 << 5) | ((codepoint >> 12) & BITMASK4));
+        out_str[1] = (u8)(BIT8 | ((codepoint >> 6) & BITMASK6));
+        out_str[2] = (u8)(BIT8 | (codepoint & BITMASK6));
         size = 3;
     }
     else if (codepoint <= 0x10FFFF)
     {
-        out_str[0] = (u8)((bitmask4 << 4) | ((codepoint >> 18) & bitmask3));
-        out_str[1] = (u8)(bit8 | ((codepoint >> 12) & bitmask6));
-        out_str[2] = (u8)(bit8 | ((codepoint >> 6) & bitmask6));
-        out_str[3] = (u8)(bit8 | (codepoint & bitmask6));
+        out_str[0] = (u8)((BITMASK4 << 4) | ((codepoint >> 18) & BITMASK3));
+        out_str[1] = (u8)(BIT8 | ((codepoint >> 12) & BITMASK6));
+        out_str[2] = (u8)(BIT8 | ((codepoint >> 6) & BITMASK6));
+        out_str[3] = (u8)(BIT8 | (codepoint & BITMASK6));
         size = 4;
     }
     else
@@ -236,153 +229,153 @@ fn u32 utf8_encode(u32 codepoint, u8 *out_str)
     return size;
 }
 
-fn u32 utf16_encode(u32 codepoint, u16 *out_str)
+fn u32 Utf16Encode(u32 codepoint, u16 *out_str)
 {
     u32 size = 1;
     if (codepoint == U32_MAX)
     {
         out_str[0] = (u16)'?';
     }
-    else if (codepoint < 10000)
+    else if (codepoint < 0x10000)
     {
         out_str[0] = (u16)codepoint;
     }
     else
     {
         u32 v = codepoint - 0x10000;
-        out_str[0] = safecast_u16(0xD800 + (v >> 10));
-        out_str[1] = safecast_u16(0xDC00 + (v & bitmask10));
+        out_str[0] = Safecast_u16(0xD800 + (v >> 10));
+        out_str[1] = Safecast_u16(0xDC00 + (v & BITMASK10));
         size = 2;
     }
     return size;
 }
 
-fn str str_from_wstr(Arena *arena, wstr input)
+fn str StrFromWstr(Arena *arena, wstr input)
 {
     str result = {0, 0};
     if (input.size)
     {
         u64 capacity = input.size * 3;
-        u8 *str = arena_push_array(arena, u8, capacity + 1);
+        u8 *str = ArenaPush_array(arena, u8, capacity + 1);
         u16 *pointer = input.data;
         u16 *end = pointer + input.size;
         u64 size = 0;
         Codepoint decoder;
         for (; pointer < end; pointer += decoder.size)
         {
-            decoder = utf16_decode(pointer, end - pointer);
-            size += utf8_encode(decoder.codepoint, str + size);
+            decoder = Utf16Decode(pointer, end - pointer);
+            size += Utf8Encode(decoder.codepoint, str + size);
         }
         str[size] = 0;
-        arena_pop(arena, (capacity - size));
+        ArenaPop(arena, (capacity - size));
         result = STR(str, size);
     }
     return result;
 }
 
-fn wstr wstr_from_str(Arena *arena, str input)
+fn wstr WstrFromStr(Arena *arena, str input)
 {
     wstr result = WSTR(0, 0);
     if (input.size)
     {
         u64 capacity = input.size * 2;
-        u16 *str = arena_push_array(arena, u16, capacity + 1);
+        u16 *str = ArenaPush_array(arena, u16, capacity + 1);
         u8 *pointer = input.data;
         u8 *end = pointer + input.size;
         u64 size = 0;
         Codepoint decoder;
-        for (; pointer <= end; pointer += decoder.size)
+        for (; pointer < end; pointer += decoder.size)
         {
-            decoder = utf8_decode(pointer, end - pointer);
-            size += utf16_encode(decoder.codepoint, str + size);
+            decoder = Utf8Decode(pointer, end - pointer);
+            size += Utf16Encode(decoder.codepoint, str + size);
         }
         str[size] = 0;
-        arena_pop(arena, (capacity - size) * 2);
+        ArenaPop(arena, (capacity - size) * 2);
         result = WSTR(str, size);
     }
     return result;
 }
 
-fn inline str str_copy(Arena *arena, str source)
+fn inline str StrCopy(Arena *arena, str source)
 {
     str str;
     str.size = source.size;
-    str.data = arena_push_array(arena, u8, str.size + 1);
-    memory_copy(str.data, source.data, str.size);
+    str.data = ArenaPush_array(arena, u8, str.size + 1);
+    MemoryCopy(str.data, source.data, str.size);
     return str;
 }
 
-fn inline wstr wstr_copy(Arena *arena, wstr source)
+fn inline wstr WstrCopy(Arena *arena, wstr source)
 {
     wstr str;
     str.size = source.size;
-    str.data = arena_push_array(arena, u16, str.size + 1);
-    memory_copy(str.data, source.data, str.size);
+    str.data = ArenaPush_array(arena, u16, str.size + 1);
+    MemoryCopy(str.data, source.data, str.size);
     return str;
 }
 
-fn inline str str_slice(str s, u64 start, u64 end)
+fn inline str StrSlice(str s, u64 start, u64 end)
 {
-    start = clamp_top(s.size, start);
-    end = clamp_top(s.size, end);
+    start = ClampTop(s.size, start);
+    end = ClampTop(s.size, end);
 
     s.data += start;
     s.size = end - start;
     return s;
 }
 
-fn inline wstr wstr_slice(wstr s, u64 start, u64 end)
+fn inline wstr WstrSlice(wstr s, u64 start, u64 end)
 {
-    start = clamp_top(s.size, start);
-    end = clamp_top(s.size, end);
+    start = ClampTop(s.size, start);
+    end = ClampTop(s.size, end);
 
     s.data += start;
     s.size = end - start;
     return s;
 }
 
-fn inline str str_cat(Arena *arena, str a, str b)
+fn inline str StrCat(Arena *arena, str a, str b)
 {
     str result = {0};
     result.size = a.size + b.size;
-    result.data = arena_push_array(arena, u8, result.size);
-    memory_copy(result.data, a.data, a.size);
-    memory_copy(result.data + a.size, b.data, b.size);
+    result.data = ArenaPush_array(arena, u8, result.size +1);
+    MemoryCopy(result.data, a.data, a.size);
+    MemoryCopy(result.data + a.size, b.data, b.size);
     return result;
 }
 
 // Recurrent Slices..
 
-fn inline str str_prefix(str s, u64 len)
+fn inline str StrPrefix(str s, u64 len)
 {
-    s.size = clamp_top(s.size, len);
+    s.size = ClampTop(s.size, len);
     return s;
 }
 
-fn inline str str_suffix(str s, u64 len)
+fn inline str StrSuffix(str s, u64 len)
 {
-    len = clamp_top(len, s.size);
+    len = ClampTop(len, s.size);
     s.data = (s.data + s.size) - len;
     s.size = len;
     return s;
 }
 
-fn inline str str_skip(str s, u64 len)
+fn inline str StrSkip(str s, u64 len)
 {
-    len = clamp_top(s.size, len);
+    len = ClampTop(s.size, len);
     s.data += len;
     s.size -= len;
     return s;
 }
 
-fn inline str str_chop(str s, u64 amt)
+fn inline str StrChop(str s, u64 amt)
 {
-    amt = clamp_top(s.size, amt);
+    amt = ClampTop(s.size, amt);
     s.size -= amt;
     return s;
 }
 
-fn inline str str_trim_(str s, char_is_fn compare)
+fn inline str StrTrim_(str s, CharIs_fn compare)
 {
     u8 *first = s.data;
     u8 *opl = s.data + s.size;
@@ -404,17 +397,17 @@ fn inline str str_trim_(str s, char_is_fn compare)
             break;
         }
     }
-    str result = str_range(first, opl);
+    str result = StrRange(first, opl);
     return result;
 }
 
-fn inline str str_trim(str s)
+fn inline str StrTrim(str s)
 {
-    str result = str_trim_(s, char_is_space);
+    str result = StrTrim_(s, CharIs_space);
     return result;
 }
 
-fn inline str str_trim_right(str s)
+fn inline str StrTrimRight(str s)
 {
     u8 *first = s.data;
     u8 *opl = s.data + s.size;
@@ -422,74 +415,74 @@ fn inline str str_trim_right(str s)
     for (; opl > first;)
     {
         opl -= 1;
-        if (!char_is_space(*opl))
+        if (!CharIs_space(*opl))
         {
             opl += 1;
             break;
         }
     }
-    str result = str_range(s.data, opl);
+    str result = StrRange(s.data, opl);
     return result;
 }
 
-fn inline str str_trim_left(str s)
+fn inline str StrTrimLeft(str s)
 {
     u8 *first = s.data;
     u8 *opl = s.data + s.size;
 
     for (; first < opl; ++first)
     {
-        if (!char_is_space(*first))
+        if (!CharIs_space(*first))
         {
             break;
         }
     }
 
-    str result = str_range(s.data, opl);
+    str result = StrRange(first, opl);
     return result;
 }
 
 //~ Helper Functions
 
-fn inline b32 char_is_space(u8 c)
+fn inline b32 CharIs_space(u8 c)
 {
     return (c == ' ' || c == '\n' || c == '\t' || c == '\r' || c == '\f' ||
             c == '\v');
 }
 
-fn inline b32 char_is_upper(u8 c)
+fn inline b32 CharIs_upper(u8 c)
 {
     return ('A' <= c && c <= 'Z');
 }
 
-fn inline b32 char_is_lower(u8 c)
+fn inline b32 CharIs_lower(u8 c)
 {
     return ('a' <= c && c <= 'z');
 }
 
-fn inline b32 char_is_alpha(u8 c)
+fn inline b32 CharIs_alpha(u8 c)
 {
-    return (char_is_upper(c) || char_is_lower(c));
+    return (CharIs_upper(c) || CharIs_lower(c));
 }
 
-fn inline b32 char_is_slash(u8 c)
+fn inline b32 CharIs_slash(u8 c)
 {
     return (c == '/' || c == '\\');
 }
-fn inline b32 char_is_dot(u8 c)
+fn inline b32 CharIs_dot(u8 c)
 {
     return (c == '.');
 }
 
-fn inline b32 char_is_param(u8 c, u8 compare)
+fn inline b32 CharIs_param(u8 c, u8 compare)
 {
     return (c == compare);
 }
 
-fn inline b32 char_is_digit(u8 c, u32 base)
+fn inline b32 CharIs_digit(u8 c, u32 base)
 {
     b32 result = false;
-    if (0 < base && base <= 16)
+    if (0 < base && base <= 16 && c < ArrayCount(integer_symbol_lookup_table))
     {
         u8 val = integer_symbol_lookup_table[c];
         if (val < base)
@@ -500,69 +493,69 @@ fn inline b32 char_is_digit(u8 c, u32 base)
     return result;
 }
 
-fn inline u8 lowerc(u8 c)
+fn inline u8 LowerChar(u8 c)
 {
-    if (char_is_upper(c))
+    if (CharIs_upper(c))
     {
         c += ('a' - 'A');
     }
     return c;
 }
 
-fn inline u8 upperc(u8 c)
+fn inline u8 UpperChar(u8 c)
 {
-    if (char_is_lower(c))
+    if (CharIs_lower(c))
     {
         c -= ('a' - 'A');
     }
     return c;
 }
 
-fn inline u8 fix_slashc(u8 c)
+fn inline u8 FixSlashChar(u8 c)
 {
-    if (char_is_slash(c))
+    if (CharIs_slash(c))
     {
         c = '/';
     }
     return c;
 }
 
-fn inline str lowers(Arena *arena, str str)
+fn inline str LowerStr(Arena *arena, str str)
 {
-    str = str_copy(arena, str);
+    str = StrCopy(arena, str);
     for (u64 i = 0; i < str.size; ++i)
     {
-        str.data[i] = lowerc(str.data[i]);
+        str.data[i] = LowerChar(str.data[i]);
     }
     return str;
 }
 
-fn inline str uppers(Arena *arena, str str)
+fn inline str UpperStr(Arena *arena, str str)
 {
-    str = str_copy(arena, str);
+    str = StrCopy(arena, str);
     for (u64 i = 0; i < str.size; ++i)
     {
-        str.data[i] = upperc(str.data[i]);
+        str.data[i] = UpperChar(str.data[i]);
     }
     return str;
 }
 
-fn inline str fix_slashs(Arena *arena, str s)
+fn inline str FixSlashStr(Arena *arena, str s)
 {
-    s = str_copy(arena, s);
+    s = StrCopy(arena, s);
     for (u64 i = 0; i < s.size; ++i)
     {
-        s.data[i] = fix_slashc(s.data[i]);
+        s.data[i] = FixSlashChar(s.data[i]);
     }
     return s;
 }
 
-fn b32 str_match(str a, str b, StringMatchFlags flags)
+fn b32 StrMatch(str a, str b, StringMatchFlags flags)
 {
     b32 result = 0;
     if (a.size == b.size && flags == 0)
     {
-        result = memory_match(a.data, b.data, a.size);
+        result = MemoryMatch(a.data, b.data, a.size);
     }
     else
     {
@@ -576,13 +569,13 @@ fn b32 str_match(str a, str b, StringMatchFlags flags)
 
             if (case_insensitive)
             {
-                at = upperc(at);
-                bt = upperc(bt);
+                at = UpperChar(at);
+                bt = UpperChar(bt);
             }
             if (slash_insensitive)
             {
-                at = fix_slashc(at);
-                bt = fix_slashc(bt);
+                at = FixSlashChar(at);
+                bt = FixSlashChar(bt);
             }
             if (at != bt)
             {
@@ -596,104 +589,104 @@ fn b32 str_match(str a, str b, StringMatchFlags flags)
 
 //~ str list Methods
 
-fn str_node *str_list_push_node(str_list *list, str_node *node)
+fn str_node *StrListPushNode(str_list *list, str_node *node)
 {
-    queue_append(list->first, list->last, node);
+    QueueAppend(list->first, list->last, node);
     list->node_count++;
     list->total_size += node->string.size;
     return node;
 }
 
 fn str_node *
-str_list_push_node_set_string(str_list *list, str_node *node, str string)
+StrListPushNodeSetString(str_list *list, str_node *node, str string)
 {
-    queue_append(list->first, list->last, node);
+    QueueAppend(list->first, list->last, node);
     list->node_count++;
     list->total_size += string.size;
     node->string = string;
     return node;
 }
 
-fn str_node *str_list_push_node_front(str_list *list, str_node *node)
+fn str_node *StrListPushNodeFront(str_list *list, str_node *node)
 {
-    queue_push_front(list->first, list->last, node);
+    QueuePushFront(list->first, list->last, node);
     list->node_count++;
     list->total_size += node->string.size;
     return node;
 }
 
 fn str_node *
-str_list_push_node_front_set_string(str_list *list, str_node *node, str string)
+StrListPushNodeFrontSetString(str_list *list, str_node *node, str string)
 {
-    queue_push_front(list->first, list->last, node);
+    QueuePushFront(list->first, list->last, node);
     list->node_count++;
     list->total_size += string.size;
     node->string = string;
     return node;
 }
 
-fn str_node *str_list_push(Arena *arena, str_list *list, str string)
+fn str_node *StrListPush(Arena *arena, str_list *list, str string)
 {
-    str_node *node = arena_push_array(arena, str_node, 1);
-    str_list_push_node_set_string(list, node, string);
+    str_node *node = ArenaPush_array(arena, str_node, 1);
+    StrListPushNodeSetString(list, node, string);
     return node;
 }
 
-fn str_node *str_list_pushf(Arena *arena, str_list *list, char *fmt, ...)
+fn str_node *StrListPushf(Arena *arena, str_list *list, char *fmt, ...)
 {
     va_list args;
     va_start(args, fmt);
 
     str string = STRFV(arena, fmt, args);
-    str_node *node = str_list_push(arena, list, string);
+    str_node *node = StrListPush(arena, list, string);
     va_end(args);
     return node;
 }
 
-fn str_node *str_list_push_front(Arena *arena, str_list *list, str string)
+fn str_node *StrListPushFront(Arena *arena, str_list *list, str string)
 {
-    str_node *node = arena_push_array(arena, str_node, 1);
-    str_list_push_node_front_set_string(list, node, string);
+    str_node *node = ArenaPush_array(arena, str_node, 1);
+    StrListPushNodeFrontSetString(list, node, string);
     return node;
 }
 
-fn str_node *str_list_push_frontf(Arena *arena, str_list *list, char *fmt, ...)
+fn str_node *StrListPushFrontf(Arena *arena, str_list *list, char *fmt, ...)
 {
     va_list args;
     va_start(args, fmt);
     str string = STRFV(arena, fmt, args);
-    str_node *node = str_list_push_front(arena, list, string);
+    str_node *node = StrListPushFront(arena, list, string);
     va_end(args);
     return node;
 }
 
-fn str_node *str_list_pop_front(str_list *list)
+fn str_node *StrListPopFront(str_list *list)
 {
     str_node *node = 0;
     if (list->node_count)
     {
         node = list->first;
-        assert(list->total_size >= list->first->string.size);
+        Assert(list->total_size >= list->first->string.size);
         list->node_count--;
         list->total_size -= list->first->string.size;
-        queue_pop(list->first, list->last);
+        QueuePop(list->first, list->last);
     }
     return node;
 }
 
-fn str_list str_list_copy(Arena *arena, str_list *list)
+fn str_list StrListCopy(Arena *arena, str_list *list)
 {
     str_list result = {0};
     for (str_node *node = list->first; node != 0; node = node->next)
     {
-        str_node *new_node = arena_push_array(arena, str_node, 1);
-        str new_string = str_copy(arena, node->string);
-        str_list_push_node_set_string(&result, new_node, new_string);
+        str_node *new_node = ArenaPush_array(arena, str_node, 1);
+        str new_string = StrCopy(arena, node->string);
+        StrListPushNodeSetString(&result, new_node, new_string);
     }
     return result;
 }
 
-fn str_list str_split(Arena *arena, str s, u64 delimiter_count, u8 *delimiters,
+fn str_list StrSplit(Arena *arena, str s, u64 delimiter_count, u8 *delimiters,
                       StringSplitFlags flags)
 {
     str_list list = {0};
@@ -719,15 +712,15 @@ fn str_list str_split(Arena *arena, str s, u64 delimiter_count, u8 *delimiters,
             }
             if (is_delimiter)
             {
-                str string = str_range(end, ptr);
+                str string = StrRange(end, ptr);
                 if (keep_empties || string.size > 0)
                 {
-                    str_list_push(arena, &list, string);
+                    StrListPush(arena, &list, string);
                 }
-                string = str_range(ptr + 1, s.data + s.size);
+                string = StrRange(ptr + 1, s.data + s.size);
                 if (keep_empties || string.size > 0)
                 {
-                    str_list_push(arena, &list, string);
+                    StrListPush(arena, &list, string);
                 }
                 return list;
             }
@@ -761,21 +754,21 @@ fn str_list str_split(Arena *arena, str s, u64 delimiter_count, u8 *delimiters,
             }
         }
         splits++;
-        str string = str_range(first, ptr);
+        str string = StrRange(first, ptr);
         if (keep_empties || string.size > 0)
         {
-            str_list_push(arena, &list, string);
+            StrListPush(arena, &list, string);
         }
         ptr += 1;
     }
     return list;
 }
 
-fn str str_join(Arena *arena, str_list *list, StringJoin params)
+fn str StrJoin(Arena *arena, str_list *list, StringJoin params)
 {
-    str prefix = str_copy(arena, params.pre);
-    str separator = str_copy(arena, params.sep);
-    str suffix = str_copy(arena, params.post);
+    str prefix = StrCopy(arena, params.pre);
+    str separator = StrCopy(arena, params.sep);
+    str suffix = StrCopy(arena, params.post);
     u64 sep_size = separator.size;
 
     if (separator.size != 0)
@@ -789,34 +782,34 @@ fn str str_join(Arena *arena, str_list *list, StringJoin params)
     result.size =
         sep_count * sep_size + list->total_size + prefix.size + suffix.size;
 
-    u8 *ptr = result.data = arena_push_array(arena, u8, result.size + 1);
+    u8 *ptr = result.data = ArenaPush_array(arena, u8, result.size + 1);
     if (prefix.size)
     {
-        memory_copy(ptr, prefix.data, prefix.size);
+        MemoryCopy(ptr, prefix.data, prefix.size);
         ptr += prefix.size;
     }
     for (str_node *node = list->first; node != 0; node = node->next)
     {
-        memory_copy(ptr, node->string.data, node->string.size);
+        MemoryCopy(ptr, node->string.data, node->string.size);
         ptr += node->string.size;
 
         if (node->next != 0)
         {
             // Need a separator
-            memory_copy(ptr, separator.data, separator.size);
+            MemoryCopy(ptr, separator.data, separator.size);
             ptr += separator.size;
         }
     }
     if (suffix.size)
     {
-        memory_copy(ptr, suffix.data, suffix.size);
+        MemoryCopy(ptr, suffix.data, suffix.size);
         ptr += suffix.size;
     }
     *ptr = 0;
     return result;
 }
 
-str str_chop_last_fun(str s, char_is_fn compare)
+str StrChopLastFun(str s, CharIs_fn compare)
 {
     str result = s;
 
@@ -826,24 +819,24 @@ str str_chop_last_fun(str s, char_is_fn compare)
         --p;
         if (compare(s.data[p]))
         {
-            result = str_prefix(s, p);
+            result = StrPrefix(s, p);
             break;
         }
     }
     return result;
 }
 
-fn str str_chop_last_slash(str s)
+fn str StrChopLastSlash(str s)
 {
-    return str_chop_last_fun(s, char_is_slash);
+    return StrChopLastFun(s, CharIs_slash);
 }
 
-fn str str_chop_last_dot(str s)
+fn str StrChopLastDot(str s)
 {
-    return str_chop_last_fun(s, char_is_dot);
+    return StrChopLastFun(s, CharIs_dot);
 }
 
-fn str str_skip_last_fun(str s, char_is_fn compare)
+fn str StrSkipLastFun(str s, CharIs_fn compare)
 {
     str result = s;
     u64 p = s.size;
@@ -852,44 +845,44 @@ fn str str_skip_last_fun(str s, char_is_fn compare)
         --p;
         if (compare(s.data[p]))
         {
-            result = str_skip(s, p + 1);
+            result = StrSkip(s, p + 1);
             break;
         }
     }
     return result;
 }
 
-fn str str_skip_last_slash(str s)
+fn str StrSkipLastSlash(str s)
 {
-    return str_skip_last_fun(s, char_is_slash);
+    return StrSkipLastFun(s, CharIs_slash);
 }
 
-fn str str_skip_last_dot(str s)
+fn str StrSkipLastDot(str s)
 {
-    return str_skip_last_fun(s, char_is_dot);
+    return StrSkipLastFun(s, CharIs_dot);
 }
 
-fn PathStyle path_style_from_str(str s)
+fn PathStyle PathStyleFromStr(str s)
 {
     PathStyle result = PathStyle_Relative;
     if (s.size >= 1 && s.data[0] == '/')
     {
         return PathStyle_UnixAbsolute;
     }
-    else if (s.size >= 2 && char_is_alpha(s.data[0]) && (s.data[1] == ':'))
+    else if (s.size >= 2 && CharIs_alpha(s.data[0]) && (s.data[1] == ':'))
     {
-        if (s.size == 2 || char_is_slash(s.data[2]))
+        if (s.size == 2 || CharIs_slash(s.data[2]))
             return PathStyle_WindowsAbsolute;
     }
     return result;
 }
 
-fn str_list str_split_path(Arena *arena, str s)
+fn str_list StrSplitPath(Arena *arena, str s)
 {
-    return str_split(arena, s, S_EXPAND(S("\\/")), 0);
+    return StrSplit(arena, s, S_EXPAND(S("\\/")), 0);
 }
 
-fn str str_path_list_join_by_style(Arena *arena, str_list *path,
+fn str StrPathListJoinByStyle(Arena *arena, str_list *path,
                                    PathStyle style)
 {
     StringJoin params = {0};
@@ -907,6 +900,6 @@ fn str str_path_list_join_by_style(Arena *arena, str_list *path,
         break;
     }
 
-    str result = str_join(arena, path, params);
+    str result = StrJoin(arena, path, params);
     return result;
 }

@@ -1,223 +1,242 @@
-#include "base_defines.h"
-#include "base_math.h"
+// vec2 operations
 
-// v2 operations
+fn inline f32 SafeRatio(f32 num, f32 denom, f32 n)
+{
+    f32 result = n;
 
-fn inline v2 V2(f32 x, f32 y)
-{
-    v2 result = {x, y};
+    if (denom != 0.0f)
+    {
+        result = num / denom;
+    }
     return result;
 }
-fn inline v2 V2i(i32 x, i32 y)
+
+fn inline f32 SafeRatio0(f32 num, f32 denom)
 {
-    v2 result = {(f32)x, (f32)y};
+    f32 result = SafeRatio(num, denom, 0.0f);
     return result;
 }
-fn inline v2 v2_from_scalar(f32 scalar)
+
+fn inline f32 SafeRatio1(f32 num, f32 denom)
 {
-    v2 result = V2(scalar, scalar);
+    f32 result = SafeRatio(num, denom, 1.0f);
     return result;
 }
-fn inline v2 v2_zero()
+fn inline vec2 VEC2(f32 x, f32 y)
 {
-    v2 result = V2(0, 0);
+    vec2 result = {x, y};
     return result;
 }
-fn inline v2 v2_one()
+fn inline vec2 VEC2i(i32 x, i32 y)
 {
-    v2 result = V2(1, 1);
+    vec2 result = {(f32)x, (f32)y};
     return result;
 }
-fn inline v2 v2_up()
+fn inline vec2 vec2_from_scalar(f32 scalar)
 {
-    v2 result = V2(0, 1);
+    vec2 result = VEC2(scalar, scalar);
     return result;
 }
-fn inline v2 v2_down()
+fn inline vec2 vec2_Zero()
 {
-    v2 result = V2(0, -1);
+    vec2 result = VEC2(0, 0);
     return result;
 }
-fn inline v2 v2_left()
+fn inline vec2 vec2_One()
 {
-    v2 result = V2(-1, 0);
+    vec2 result = VEC2(1, 1);
     return result;
 }
-fn inline v2 v2_right()
+fn inline vec2 vec2_Up()
 {
-    v2 result = V2(1, 0);
+    vec2 result = VEC2(0, 1);
     return result;
 }
-fn inline v2 v2_scale(f32 scalar, v2 vector)
+fn inline vec2 vec2_Down()
 {
-    v2 result = {vector.x * scalar, vector.y * scalar};
+    vec2 result = VEC2(0, -1);
     return result;
 }
-fn inline v2 v2_sum(v2 a, v2 b)
+fn inline vec2 vec2_Left()
 {
-    v2 result = {a.x + b.x, a.y + b.y};
+    vec2 result = VEC2(-1, 0);
     return result;
 }
-fn inline v2 v2_diff(v2 a, v2 b)
+fn inline vec2 vec2_Right()
 {
-    v2 result = {a.x - b.x, a.y - b.y};
+    vec2 result = VEC2(1, 0);
     return result;
 }
-fn inline v2 v2_perp(v2 v)
+fn inline vec2 vec2_Scale(f32 scalar, vec2 vector)
 {
-    v2 result = {-v.y, v.x};
+    vec2 result = {vector.x * scalar, vector.y * scalar};
     return result;
 }
-fn inline v2 v2_clamp01(v2 v)
+fn inline vec2 vec2_Sum(vec2 a, vec2 b)
 {
-    v2 result = {clamp01(v.x), clamp01(v.y)};
+    vec2 result = {a.x + b.x, a.y + b.y};
     return result;
 }
-fn inline v2 v2_hadamard(v2 a, v2 b)
+fn inline vec2 vec2_Diff(vec2 a, vec2 b)
 {
-    v2 result = {a.x * b.x, a.y * b.y};
+    vec2 result = {a.x - b.x, a.y - b.y};
     return result;
 }
-fn inline f32 v2_inner(v2 a, v2 b)
+fn inline vec2 vec2_Perp(vec2 v)
+{
+    vec2 result = {-v.y, v.x};
+    return result;
+}
+fn inline vec2 vec2_Clamp01(vec2 v)
+{
+    vec2 result = {Clamp01(v.x), Clamp01(v.y)};
+    return result;
+}
+fn inline vec2 vec2_Hadamard(vec2 a, vec2 b)
+{
+    vec2 result = {a.x * b.x, a.y * b.y};
+    return result;
+}
+fn inline f32 vec2_Inner(vec2 a, vec2 b)
 {
     f32 result = a.x * b.x + a.y * b.y;
     return result;
 }
-fn inline f32 v2_lensq(v2 v)
+fn inline f32 vec2_LenSq(vec2 v)
 {
-    f32 result = v2_inner(v, v);
+    f32 result = vec2_Inner(v, v);
     return result;
 }
-fn inline f32 v2_len(v2 v)
+fn inline f32 vec2_Len(vec2 v)
 {
-    f32 result = sqrt_f32(v2_inner(v, v));
+    f32 result = Sqrt_f32(vec2_Inner(v, v));
     return result;
 }
-fn inline v2 v2_normalize(v2 v)
+fn inline vec2 vec2_Normalize(vec2 v)
 {
-    v2 result = v2_scale(1 / v2_len(v), v);
+    vec2 result = vec2_Scale(1 / vec2_Len(v), v);
     return result;
 }
 
-// v3 operations
+// vec3 operations
 
-fn inline v3 V3(f32 x, f32 y, f32 z)
+fn inline vec3 VEC3(f32 x, f32 y, f32 z)
 {
-    v3 result = {x, y, z};
+    vec3 result = {x, y, z};
     return result;
 }
-fn inline v3 V3i(i32 x, i32 y, i32 z)
+fn inline vec3 VEC3i(i32 x, i32 y, i32 z)
 {
-    v3 result = {(f32)x, (f32)y, (f32)z};
+    vec3 result = {(f32)x, (f32)y, (f32)z};
     return result;
 }
-fn inline v3 v3_scale(f32 scalar, v3 vector)
+fn inline vec3 vec3_Scale(f32 scalar, vec3 vector)
 {
-    v3 result = {vector.x * scalar, vector.y * scalar, vector.z * scalar};
+    vec3 result = {vector.x * scalar, vector.y * scalar, vector.z * scalar};
     return result;
 }
-fn inline v3 v3_sum(v3 a, v3 b)
+fn inline vec3 vec3_Sum(vec3 a, vec3 b)
 {
-    v3 result = {a.x + b.x, a.y + b.y, a.z + b.z};
+    vec3 result = {a.x + b.x, a.y + b.y, a.z + b.z};
     return result;
 }
-fn inline v3 v3_diff(v3 a, v3 b)
+fn inline vec3 vec3_Diff(vec3 a, vec3 b)
 {
-    v3 result = {a.x - b.x, a.y - b.y, a.z - b.z};
+    vec3 result = {a.x - b.x, a.y - b.y, a.z - b.z};
     return result;
 }
-fn inline v3 v3_clamp01(v3 v)
+fn inline vec3 vec3_Clamp01(vec3 v)
 {
-    v3 result = {clamp01(v.x), clamp01(v.y), clamp01(v.z)};
+    vec3 result = {Clamp01(v.x), Clamp01(v.y), Clamp01(v.z)};
     return result;
 }
-fn inline v3 v3_hadamard(v3 a, v3 b)
+fn inline vec3 vec3_Hadamard(vec3 a, vec3 b)
 {
-    v3 result = {a.x * b.x, a.y * b.y, a.z * b.z};
+    vec3 result = {a.x * b.x, a.y * b.y, a.z * b.z};
     return result;
 }
-fn inline f32 v3_inner(v3 a, v3 b)
+fn inline f32 vec3_Inner(vec3 a, vec3 b)
 {
     f32 result = a.x * b.x + a.y * b.y + a.z * b.z;
     return result;
 }
-fn inline f32 v3_lensq(v3 v)
+fn inline f32 vec3_LenSq(vec3 v)
 {
-    f32 result = v3_inner(v, v);
+    f32 result = vec3_Inner(v, v);
     return result;
 }
-fn inline f32 v3_len(v3 v)
+fn inline f32 vec3_Len(vec3 v)
 {
-    f32 result = sqrt_f32(v3_inner(v, v));
+    f32 result = Sqrt_f32(vec3_Inner(v, v));
     return result;
 }
-fn inline v3 v3_normalize(v3 v)
+fn inline vec3 vec3_Normalize(vec3 v)
 {
-    v3 result = v3_scale(1 / v3_len(v), v);
+    vec3 result = vec3_Scale(1 / vec3_Len(v), v);
     return result;
 }
 
-// v4 operations
+// vec4 operations
 
-fn inline v4 V4(f32 r, f32 g, f32 b, f32 a)
+fn inline vec4 VEC4(f32 r, f32 g, f32 b, f32 a)
 {
-    v4 result = {r, g, b, a};
+    vec4 result = {r, g, b, a};
     return result;
 }
-fn inline v4 V4i(i32 r, i32 g, i32 b, i32 a)
+fn inline vec4 VEC4i(i32 r, i32 g, i32 b, i32 a)
 {
-    v4 result = {(f32)r, (f32)g, (f32)b, (f32)a};
+    vec4 result = {(f32)r, (f32)g, (f32)b, (f32)a};
     return result;
 }
-fn inline v4 V4u(u32 r, u32 g, u32 b, u32 a)
+fn inline vec4 VEC4u(u32 r, u32 g, u32 b, u32 a)
 {
-    v4 result = {(f32)r, (f32)g, (f32)b, (f32)a};
+    vec4 result = {(f32)r, (f32)g, (f32)b, (f32)a};
     return result;
 }
-fn inline v4 v4_scale(f32 scalar, v4 vector)
+fn inline vec4 vec4_Scale(f32 scalar, vec4 vector)
 {
-    v4 result = {vector.r * scalar, vector.g * scalar, vector.b * scalar,
-                 vector.a * scalar};
+    vec4 result = {vector.r * scalar, vector.g * scalar, vector.b * scalar,
+                   vector.a * scalar};
     return result;
 }
-fn inline v4 v4_sum(v4 a, v4 b)
+fn inline vec4 vec4_Sum(vec4 a, vec4 b)
 {
-    v4 result = {a.r + b.r, a.g + b.g, a.b + b.b, a.a + b.a};
+    vec4 result = {a.r + b.r, a.g + b.g, a.b + b.b, a.a + b.a};
     return result;
 }
-fn inline v4 v4_diff(v4 a, v4 b)
+fn inline vec4 vec4_Diff(vec4 a, vec4 b)
 {
-    v4 result = {a.r - b.r, a.g - b.g, a.b - b.b};
+    vec4 result = {a.r - b.r, a.g - b.g, a.b - b.b, a.a - b.a};
     return result;
 }
-fn inline v4 v4_clamp01(v4 v)
+fn inline vec4 vec4_Clamp01(vec4 v)
 {
-    v4 result = {clamp01(v.r), clamp01(v.g), clamp01(v.b), clamp01(v.a)};
+    vec4 result = {Clamp01(v.r), Clamp01(v.g), Clamp01(v.b), Clamp01(v.a)};
     return result;
 }
-fn inline v4 v4_hadamard(v4 a, v4 b)
+fn inline vec4 vec4_Hadamard(vec4 a, vec4 b)
 {
-    v4 result = {a.r * b.r, a.g * b.g, a.b * b.b, a.a * b.a};
+    vec4 result = {a.r * b.r, a.g * b.g, a.b * b.b, a.a * b.a};
     return result;
 }
-fn inline f32 v4_inner(v4 a, v4 b)
+fn inline f32 vec4_Inner(vec4 a, vec4 b)
 {
     f32 result = a.r * b.r + a.g * b.g + a.b * b.b + a.a * b.a;
     return result;
 }
-fn inline f32 v4_lensq(v4 v)
+fn inline f32 vec4_LenSq(vec4 v)
 {
-    f32 result = v4_inner(v, v);
+    f32 result = vec4_Inner(v, v);
     return result;
 }
-fn inline f32 v4_len(v4 v)
+fn inline f32 vec4_Len(vec4 v)
 {
-    f32 result = sqrt_f32(v4_inner(v, v));
+    f32 result = Sqrt_f32(vec4_Inner(v, v));
     return result;
 }
-fn inline v4 v4_normalize(v4 v)
+fn inline vec4 vec4_Normalize(vec4 v)
 {
-    v4 result = v4_scale(1 / v4_len(v), v);
+    vec4 result = vec4_Scale(1 / vec4_Len(v), v);
     return result;
 }
 
@@ -239,53 +258,53 @@ fn inline rect2 RECT2C(f32 x0, f32 y0, f32 x1, f32 y1)
     return result;
 }
 
-fn inline rect2 RECT2(v2 min, v2 max)
+fn inline rect2 RECT2(vec2 min, vec2 max)
 {
     return RECT2C(min.x, min.y, max.x, max.y);
 }
-fn inline rect2 rect2_from_center_hdim(v2 center, v2 hdim)
+fn inline rect2 rect2_FromCenterHDim(vec2 center, vec2 hdim)
 {
-    return RECT2(v2_diff(center, hdim), v2_sum(center, hdim));
+    return RECT2(vec2_Diff(center, hdim), vec2_Sum(center, hdim));
 }
-fn inline rect2 rect2_from_center_dim(v2 center, v2 dim)
+fn inline rect2 rect2_FromCenterDim(vec2 center, vec2 dim)
 {
-    return rect2_from_center_hdim(center, v2_scale(0.5, dim));
+    return rect2_FromCenterHDim(center, vec2_Scale(0.5, dim));
 }
-fn inline rect2 rect2_from_min_dim(v2 min, v2 dim)
+fn inline rect2 rect2_FromMinDim(vec2 min, vec2 dim)
 {
-    return RECT2(min, v2_sum(min, dim));
-}
-
-fn inline v2 rect2_get_center(rect2 r)
-{
-    return v2_scale(0.5, v2_sum(r.min, r.max));
+    return RECT2(min, vec2_Sum(min, dim));
 }
 
-fn inline rect2 rect2_add_radius(rect2 r, v2 radius)
+fn inline vec2 rect2_GetCenter(rect2 r)
+{
+    return vec2_Scale(0.5, vec2_Sum(r.min, r.max));
+}
+
+fn inline rect2 rect2_AddRadius(rect2 r, vec2 radius)
 {
     rect2 result;
-    result.min = v2_diff(r.min, radius);
-    result.max = v2_sum(r.max, radius);
+    result.min = vec2_Diff(r.min, radius);
+    result.max = vec2_Sum(r.max, radius);
     return result;
 }
 
-fn inline b32 rect2_is_in_rect(rect2 r, v2 test)
+fn inline b32 rect2_IsInRect(rect2 r, vec2 test)
 {
     b32 result = ((test.x >= r.min.x) && (test.y >= r.min.y) &&
                   (test.x < r.max.x) && (test.y < r.max.y));
     return result;
 }
 
-fn inline v2 rect2_get_barycentric(rect2 r, v2 p)
+fn inline vec2 rect2_GetBarycentric(rect2 r, vec2 p)
 {
-    v2 result;
-    result.x = safe_ratio0(p.x - r.min.x, r.max.x - r.min.x);
-    result.y = safe_ratio0(p.y - r.min.y, r.max.y - r.min.y);
+    vec2 result;
+    result.x = SafeRatio0(p.x - r.min.x, r.max.x - r.min.x);
+    result.y = SafeRatio0(p.y - r.min.y, r.max.y - r.min.y);
 
     return result;
 }
 
-fn b32 rect2_intersects(rect2 a, rect2 b)
+fn b32 rect2_Intersects(rect2 a, rect2 b)
 {
     b32 result = !((b.max.x <= a.min.x) || (b.min.x >= a.max.x) ||
                    (b.max.y <= a.min.y) || (b.min.y >= a.max.y));
@@ -316,39 +335,39 @@ fn inline rect3 RECT3C(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1)
     return result;
 }
 
-fn inline rect3 RECT3(v3 min, v3 max)
+fn inline rect3 RECT3(vec3 min, vec3 max)
 {
     rect3 result = RECT3C(min.x, min.y, min.z, max.x, max.y, max.z);
     return result;
 }
 
-fn inline rect3 rect3_from_center_hdim(v3 center, v3 hdim)
+fn inline rect3 rect3_FromCenterHDim(vec3 center, vec3 hdim)
 {
-    return RECT3(v3_diff(center, hdim), v3_sum(center, hdim));
+    return RECT3(vec3_Diff(center, hdim), vec3_Sum(center, hdim));
 }
-fn inline rect3 rect3_from_center_dim(v3 center, v3 dim)
+fn inline rect3 rect3_FromCenterDim(vec3 center, vec3 dim)
 {
-    return rect3_from_center_hdim(center, v3_scale(0.5, dim));
+    return rect3_FromCenterHDim(center, vec3_Scale(0.5, dim));
 }
-fn inline rect3 rect3_from_min_dim(v3 min, v3 dim)
+fn inline rect3 rect3_FromMinDim(vec3 min, vec3 dim)
 {
-    return RECT3(min, v3_sum(min, dim));
-}
-
-fn inline v3 rect3_get_center(rect3 r)
-{
-    return v3_scale(0.5, v3_sum(r.min, r.max));
+    return RECT3(min, vec3_Sum(min, dim));
 }
 
-fn inline rect3 rect3_add_radius(rect3 r, v3 radius)
+fn inline vec3 rect3_GetCenter(rect3 r)
+{
+    return vec3_Scale(0.5, vec3_Sum(r.min, r.max));
+}
+
+fn inline rect3 rect3_AddRadius(rect3 r, vec3 radius)
 {
     rect3 result;
-    result.min = v3_diff(r.min, radius);
-    result.max = v3_sum(r.max, radius);
+    result.min = vec3_Diff(r.min, radius);
+    result.max = vec3_Sum(r.max, radius);
     return result;
 }
 
-fn inline b32 rect3_is_in_rect(rect3 r, v3 test)
+fn inline b32 rect3_IsInRect(rect3 r, vec3 test)
 {
     b32 result =
         ((test.x >= r.min.x) && (test.y >= r.min.y) && (test.z >= r.min.z) &&
@@ -356,17 +375,17 @@ fn inline b32 rect3_is_in_rect(rect3 r, v3 test)
     return result;
 }
 
-fn inline v3 rect3_get_barycentric(rect3 r, v3 p)
+fn inline vec3 rect3_GetBarycentric(rect3 r, vec3 p)
 {
-    v3 result;
-    result.x = safe_ratio0(p.x - r.min.x, r.max.x - r.min.x);
-    result.y = safe_ratio0(p.y - r.min.y, r.max.y - r.min.y);
-    result.z = safe_ratio0(p.z - r.min.z, r.max.z - r.min.z);
+    vec3 result;
+    result.x = SafeRatio0(p.x - r.min.x, r.max.x - r.min.x);
+    result.y = SafeRatio0(p.y - r.min.y, r.max.y - r.min.y);
+    result.z = SafeRatio0(p.z - r.min.z, r.max.z - r.min.z);
 
     return result;
 }
 
-fn inline b32 rect3_intersects(rect3 a, rect3 b)
+fn inline b32 rect3_Intersects(rect3 a, rect3 b)
 {
     b32 result = !((b.max.x <= a.min.x) || (b.min.x >= a.max.x) ||
                    (b.max.y <= a.min.y) || (b.min.y >= a.max.y) ||
@@ -374,7 +393,7 @@ fn inline b32 rect3_intersects(rect3 a, rect3 b)
     return (result);
 }
 
-fn inline rect2 rect3_to_rect2_xy(rect3 r)
+fn inline rect2 rect3_ToRect2XY(rect3 r)
 {
     rect2 result;
     result.min = r.min.xy;
@@ -394,7 +413,7 @@ fn inline mat3 MAT3(f32 diagonal)
     return result;
 }
 
-fn inline mat3 mat3_mul(mat3 a, mat3 b)
+fn inline mat3 mat3_Mul(mat3 a, mat3 b)
 {
     // TODO(maybe): Optimize
     mat3 result = {0};
@@ -410,7 +429,7 @@ fn inline mat3 mat3_mul(mat3 a, mat3 b)
 }
 
 // Bitwise functions
-fn inline u32 rotate_left(u32 value, i32 amount)
+fn inline u32 RotateLeft(u32 value, i32 amount)
 {
 #if INTRINSICS_MICROSOFT
     u32 result = _rotl(value, amount);
@@ -422,7 +441,7 @@ fn inline u32 rotate_left(u32 value, i32 amount)
     return result;
 }
 
-fn inline u32 rotate_right(u32 value, i32 amount)
+fn inline u32 RotateRight(u32 value, i32 amount)
 {
 #if INTRINSICS_MICROSOFT
     u32 result = _rotr(value, amount);
@@ -436,7 +455,7 @@ fn inline u32 rotate_right(u32 value, i32 amount)
 
 // Math functions
 
-fn f32 abs_f32(f32 value)
+fn f32 Abs_f32(f32 value)
 {
     union {
         f32 f;
@@ -447,7 +466,7 @@ fn f32 abs_f32(f32 value)
     return r.f;
 }
 
-fn f64 abs_f64(f64 x)
+fn f64 Abs_f64(f64 x)
 {
     union {
         f64 f;
@@ -457,7 +476,7 @@ fn f64 abs_f64(f64 x)
     r.u &= 0x7fffffffffffffff;
     return r.f;
 }
-fn f32 sign_f32(f32 x)
+fn f32 Sign_f32(f32 x)
 {
     union {
         f32 f;
@@ -468,7 +487,7 @@ fn f32 sign_f32(f32 x)
     return result;
 }
 
-fn f64 sign_f64(f64 x)
+fn f64 Sign_f64(f64 x)
 {
     union {
         f64 f;
@@ -479,96 +498,96 @@ fn f64 sign_f64(f64 x)
     return result;
 }
 
-fn inline f32 sqrt_f32(f32 x)
+fn inline f32 Sqrt_f32(f32 x)
 {
     return (sqrtf(x));
 }
 
-fn inline f64 sqrt_f64(f64 x)
+fn inline f64 Sqrt_f64(f64 x)
 {
     return (sqrt(x));
 }
-fn inline f32 sin_f32(f32 x)
+fn inline f32 Sin_f32(f32 x)
 {
     return (sinf(x));
 }
 
-fn inline f64 sin_f64(f64 x)
+fn inline f64 Sin_f64(f64 x)
 {
     return (sin(x));
 }
-fn inline f32 cos_f32(f32 x)
+fn inline f32 Cos_f32(f32 x)
 {
     return (cosf(x));
 }
 
-fn inline f64 cos_f64(f64 x)
+fn inline f64 Cos_f64(f64 x)
 {
     return (cos(x));
 }
-fn inline f32 tan_f32(f32 x)
+fn inline f32 Tan_f32(f32 x)
 {
     return (tanf(x));
 }
 
-fn inline f64 tan_f64(f64 x)
+fn inline f64 Tan_f64(f64 x)
 {
     return (tan(x));
 }
-fn inline f32 atan_f32(f32 x)
+fn inline f32 Atan_f32(f32 x)
 {
     return (atanf(x));
 }
 
-fn inline f32 atan2_f32(f32 x, f32 y)
+fn inline f32 Atan2_f32(f32 x, f32 y)
 {
     return (atan2f(y, x));
 }
 
-fn inline f64 atan_f64(f64 x)
+fn inline f64 Atan_f64(f64 x)
 {
     return (atan(x));
 }
 
-fn inline f32 ln_f32(f32 x)
+fn inline f32 Ln_f32(f32 x)
 {
     return (logf(x));
 }
 
-fn inline f64 ln_f64(f64 x)
+fn inline f64 Ln_f64(f64 x)
 {
     return (log(x));
 }
 
-fn inline f32 pow_f32(f32 base, f32 x)
+fn inline f32 Pow_f32(f32 base, f32 x)
 {
     return (powf(base, x));
 }
 
-fn inline f64 pow_f64(f64 base, f64 x)
+fn inline f64 Pow_f64(f64 base, f64 x)
 {
     return (pow(base, x));
 }
 
-fn inline f32 lerp(f32 a, f32 b, f32 t)
+fn inline f32 Lerp_f32(f32 a, f32 b, f32 t)
 {
     f32 x = a + (b - a) * t;
     return x;
 }
 
-fn inline f32 lerp_frange(frange r, f32 t)
+fn inline f32 Lerp_frange(frange r, f32 t)
 {
     f32 x = r.start + (r.end - r.start) * t;
     return x;
 }
 
-fn inline f64 lerp_f64(f64 a, f64 b, f64 t)
+fn inline f64 Lerp_f64(f64 a, f64 b, f64 t)
 {
     f64 x = a + (b - a) * t;
     return x;
 }
 
-fn inline f32 unlerp(f32 a, f32 b, f32 x)
+fn inline f32 Unlerp_f32(f32 a, f32 b, f32 x)
 {
     f32 t = 0.0f;
     if (a != b)
@@ -578,7 +597,7 @@ fn inline f32 unlerp(f32 a, f32 b, f32 x)
     return t;
 }
 
-fn inline f32 unlerp_frange(frange r, f32 x)
+fn inline f32 Unlerp_frange(frange r, f32 x)
 {
     f32 t = 0.0f;
     if (r.start != r.end)
@@ -588,7 +607,7 @@ fn inline f32 unlerp_frange(frange r, f32 x)
     return t;
 }
 
-fn inline f64 unlerp_f64(f64 a, f64 b, f64 x)
+fn inline f64 Unlerp_f64(f64 a, f64 b, f64 x)
 {
     f64 t = 0.0;
     if (a != b)
@@ -598,14 +617,14 @@ fn inline f64 unlerp_f64(f64 a, f64 b, f64 x)
     return t;
 }
 
-fn inline f32 trun_f32(f32 x)
+fn inline f32 Trun_f32(f32 x)
 {
     return ((f32)(i32)x);
 }
 
-fn inline f32 floor_f32(f32 x)
+fn inline f32 Floor_f32(f32 x)
 {
-    f32 r = trun_f32(x);
+    f32 r = Trun_f32(x);
     if (r > x)
     {
         r -= 1.f;
@@ -613,9 +632,9 @@ fn inline f32 floor_f32(f32 x)
     return (r);
 }
 
-fn inline f32 ceil_f32(f32 x)
+fn inline f32 Ceil_f32(f32 x)
 {
-    f32 r = trun_f32(x);
+    f32 r = Trun_f32(x);
     if (r < x)
     {
         r += 1.f;
@@ -623,9 +642,9 @@ fn inline f32 ceil_f32(f32 x)
     return (r);
 }
 
-fn inline f32 mod_f32(f32 x, f32 m)
+fn inline f32 Mod_f32(f32 x, f32 m)
 {
-    assert(m > 0.f);
+    Assert(m > 0.f);
     //                               +   |         -
     f32 q = (x / m);        //        (x/m) |       (x/m)
     i32 q_i32 = (i32)q;     //   floor(x/m) |   ceil(x/m)
@@ -637,27 +656,4 @@ fn inline f32 mod_f32(f32 x, f32 m)
         d += m;
     }
     return (d);
-}
-
-fn inline f32 safe_ratio_n(f32 num, f32 denom, f32 n)
-{
-    f32 result = n;
-
-    if (denom != 0.0f)
-    {
-        result = num / denom;
-    }
-    return result;
-}
-
-fn inline f32 safe_ratio0(f32 num, f32 denom)
-{
-    f32 result = safe_ratio_n(num, denom, 0.0f);
-    return result;
-}
-
-fn inline f32 safe_ratio1(f32 num, f32 denom)
-{
-    f32 result = safe_ratio_n(num, denom, 1.0f);
-    return result;
 }
