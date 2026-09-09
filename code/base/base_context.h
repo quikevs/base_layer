@@ -218,14 +218,14 @@
 #define OPTIMIZE_BEGIN _Pragma("clang optimize on)")
 #define OPTIMIZE_END _Pragma("clang optimize off)")
 
-#elif COMPILLER_GCC
+#elif COMPILER_GCC
 #define OPTIMIZE_BEGIN                                                         \
     _Pragma("GCC push_options") _Pragma("GCC optimize(\"O2\")")
 #define OPTIMIZE_END _Pragma("GCC pop_options")
 #else
 #define OPTIMIZE_BEGIN
 #define OPTIMIZE_END
-#endif
+    #endif
 
 #define BASE_CONTEXT_H
 #endif

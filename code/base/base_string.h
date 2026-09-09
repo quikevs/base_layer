@@ -1,5 +1,7 @@
 #if !defined(BASE_STRING_H)
 
+#include <stdarg.h>
+
 // String Views
 
 typedef Buffer str;
